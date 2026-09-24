@@ -1,9 +1,11 @@
 # Data
 # Ignora todos los archivos dentro de data/raw y sus subdirectorios
 data/raw/**/*
+data/processed/*
 
 # Pero permite que Git vea las subcarpetas para que no las elimine
 !data/raw/**/
+
 
 # Excepción crítica: NO ignorar los .gitkeep
 !data/raw/**/.gitkeep
