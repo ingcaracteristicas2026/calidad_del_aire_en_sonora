@@ -47,8 +47,17 @@ format:
 ## Set up Python interpreter environment
 .PHONY: create_environment
 create_environment:
-	@bash -c "if [ ! -z `which virtualenvwrapper.sh` ]; then source `which virtualenvwrapper.sh`; mkvirtualenv $(PROJECT_NAME) --python=$(PYTHON_INTERPRETER); else mkvirtualenv.bat $(PROJECT_NAME) --python=$(PYTHON_INTERPRETER); fi"
-	@echo ">>> New virtualenv created. Activate with:\nworkon $(PROJECT_NAME)"
+	@bash -c 'if [ -n "$$(command -v virtualenvwrapper.sh 2>/dev/null)" ]; then \
+		source "$$(command -v virtualenvwrapper.sh)"; \
+		mkvirtualenv $(PROJECT_NAME) --python=$(PYTHON_INTERPRETER); \
+	elif uname -s | grep -qiE "MINGW|MSYS|CYGWIN|Windows"; then \
+		mkvirtualenv.bat $(PROJECT_NAME) --python=$(PYTHON_INTERPRETER); \
+	else \
+		python -m venv .venv; \
+		echo ">>> New venv created in .venv. Activate with:"; \
+		echo "source .venv/bin/activate"; \
+	fi'
+	@echo ">>> If using virtualenvwrapper, activate with: workon $(PROJECT_NAME)"
 	
 
 
@@ -58,10 +67,15 @@ create_environment:
 #################################################################################
 
 
-## Make dataset
+## Descarga los datos crudos (API de datos.sonora.gob.mx) y genera data/raw/FUENTES.md
+.PHONY: download
+download:
+	$(PYTHON_INTERPRETER) -m src.dataset descargar
+
+
+## Descarga todos los datos
 .PHONY: data
-data: requirements
-	$(PYTHON_INTERPRETER) src/dataset.py
+data: download
 
 
 #################################################################################

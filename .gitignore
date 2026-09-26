@@ -10,6 +10,15 @@ data/processed/*
 # Excepción crítica: NO ignorar los .gitkeep
 !data/raw/**/.gitkeep
 
+# Registro de fuentes y metadatos de descarga (evidencia, sí se versionan)
+!data/raw/FUENTES.md
+!data/raw/**/metadata.json
+
+# Datos intermedios
+data/interim/*
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+
 # Mac OS-specific storage files
 .DS_Store
 
