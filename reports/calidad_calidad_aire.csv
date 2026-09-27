@@ -1,0 +1,18 @@
+regla,descripcion,critica,filas_que_fallan,porcentaje
+fecha_valida,fecha_hora no nula y dentro de 2024-01-01 a 2025-12-31,True,0,0.0
+longitud_en_sonora,longitud entre -116 y -108 grados,True,0,0.0
+latitud_en_sonora,latitud entre 26 y 33 grados,True,0,0.0
+municipio_en_catalogo,municipio dentro de los 11 municipios con recorridos,True,0,0.0
+sin_duplicados,"sin repetir (id_recorrido, fecha_hora)",False,2100,0.2738
+humedad_valida,humedad_pct entre 0 y 100,False,0,0.0
+temperatura_plausible,temperatura_c entre -10 y 60,False,0,0.0
+pm_ordenadas,pm1_0 <= pm2_5 <= pm10 (por definición),False,0,0.0
+cov_ppm_no_negativo,cov_ppm >= 0 y no nulo,False,0,0.0
+so2_ppm_no_negativo,so2_ppm >= 0 y no nulo,False,0,0.0
+co_ppm_no_negativo,co_ppm >= 0 y no nulo,False,0,0.0
+o3_no2_ppm_no_negativo,o3_no2_ppm >= 0 y no nulo,False,0,0.0
+pm1_0_no_negativo,pm1_0 >= 0 y no nulo,False,0,0.0
+pm2_5_no_negativo,pm2_5 >= 0 y no nulo,False,0,0.0
+pm10_no_negativo,pm10 >= 0 y no nulo,False,0,0.0
+hidrocarburos_inflamables_pct_no_negativo,hidrocarburos_inflamables_pct >= 0 y no nulo,False,0,0.0
+co2_ppm_no_negativo,co2_ppm >= 0 y no nulo,False,0,0.0

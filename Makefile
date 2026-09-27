@@ -73,9 +73,15 @@ download:
 	$(PYTHON_INTERPRETER) -m src.dataset descargar
 
 
-## Descarga todos los datos
+## Genera los conjuntos tidy en data/processed/ y los reportes de calidad en reports/
+.PHONY: process
+process:
+	$(PYTHON_INTERPRETER) -m src.procesamiento calidad-aire
+
+
+## Descarga y procesa todo
 .PHONY: data
-data: download
+data: download process
 
 
 #################################################################################
