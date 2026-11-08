@@ -1,0 +1,120 @@
+# Contexto del proyecto para Claude: Calidad del aire en Hermosillo
+
+> Este archivo es para el asistente (Claude Code). Resume el proyecto, las decisiones ya tomadas
+> y el punto exacto en el que quedó el trabajo. Léelo completo antes de actuar.
+> Última actualización: 2026-11-08.
+
+## Qué es
+
+Proyecto en equipo de la materia **Ingeniería de Características** (Maestría en Ciencia de Datos,
+1er semestre). Usa la plantilla cookiecutter-data-science. Todo el trabajo y la comunicación
+son **en español**.
+
+- **Pregunta de investigación:** ¿Cómo ha evolucionado la calidad del aire en Hermosillo a lo largo
+  del tiempo y qué factores han sido críticos para su desarrollo?
+- **Público del tablero final:** ciudadanía y tomadores de decisiones.
+- **Producto final:** storytelling (reporte, presentación) y un tablero (`reports/dash.py`, todavía en esbozo).
+- **Repositorio:** `github.com/ingcaracteristicas2026/calidad_del_aire_en_sonora`.
+- **Integrantes:** Carlos Iván Sotomayor (usuario principal, iniciales `css` en las libretas), Manuel
+  Monge (`mcmt`) y otro integrante (`mfvm`). Faltan sus correos y LinkedIn.
+
+## Consignas del curso
+
+Las instrucciones oficiales de cada fase están en `references/fase_1.md`, `references/fase_2.md` y
+`references/fase_3.md`; este último está vacío por ahora. La convención de nombres de las libretas
+está en `references/Notebook notations.md` (`<fase>.<num>-<iniciales>-<descripcion>.ipynb`).
+
+## Datos
+
+| Fuente | Ubicación local | Estado |
+|---|---|---|
+| **REMAH** (Red de Monitoreo Ambiental de Hermosillo): lecturas horarias de 24 nodos, 2022-07 a 2026-08 | `data/raw/calidad_del_aire/REMAH calidad del aire dataset/` (`remah_2022_2026_clean.csv`, `geo_nodes_all.csv`) | **Fuente principal del EDA.** Llegó como zip, descargado a mano; *no* lo baja `make download` |
+| Portal de Datos Abiertos de Sonora (PROAES), mediciones móviles 2024-2025 | `data/raw/calidad_del_aire/Mediciones 2024 - 2025.xlsx` | Fase 1; se descarga con `make download` (API CKAN) |
+| Hermosillo ¿Cómo vamos?, encuestas de percepción 2024 y 2025 | `data/raw/hmo_como_vamos/` | Descargado; aún sin integrar |
+| INEGI (`vmrc_26.xlsx`, vehículos de motor registrados) | `data/raw/inegi/` | Descargado; aún sin integrar |
+
+**`data/raw/*` y `data/processed/*` están en `.gitignore`.** En un dispositivo nuevo hay que conseguir
+de nuevo los crudos (el zip de REMAH lo comparte el equipo) y regenerar el tidy corriendo
+`notebooks/1.04-css-procesamiento-remah.ipynb`.
+
+**Conjunto tidy del EDA:** `data/processed/calidad_aire_hmo_tidy.csv`, con 329,461 filas y 22 nodos.
+Columnas: `Time, node, latitude, longitude, temperature, humidity, pressure, pm2_5, pm10, season,
+year_for_season, year_season`. Se lee con `encoding="utf-8-sig"` porque el archivo trae BOM.
+
+## Entorno
+
+Python 3.12 con un `.venv` en la raíz. Se instala con `make create_environment && make requirements`
+y usa `requirements.txt` (incluye `ydata-profiling==4.18.4`). En este equipo `jupyter nbconvert` y
+`nbclient` **no** estaban instalados, así que las libretas se ejecutan desde VS Code. Las
+compilaciones de prueba de LaTeX se hicieron con pdfLaTeX local (MiKTeX); el usuario compila en Overleaf.
+
+## Estado por fase
+
+### Fase 1 (obtención y limpieza): terminada y entregada
+`src/dataset.py` (descarga), `src/procesamiento.py`, `src/calidad.py` (reglas de calidad), los
+diccionarios en `references/` y la presentación en `reports/Calidad del aire en Hermosillo V2.pdf`.
+Elegimos solo Hermosillo porque concentra el 91 % de los datos del portal estatal.
+
+### Fase 2 (EDA): prácticamente terminada, faltan detalles del usuario
+
+Hecho:
+- `notebooks/1.04-css-procesamiento-remah.ipynb`: limpieza de REMAH. Contiene las **secciones 1
+  (datos faltantes) y 2 (outliers)** del EDA y es la que genera el tidy.
+- `notebooks/2.01-css-auto-EDA.ipynb`: auto-EDA con ydata-profiling. Escribe
+  `reports/auto_eda_calidad_aire.html`. Al momento de escribir esto la libreta no tenía salidas guardadas.
+- `notebooks/2.02-css-EDA.ipynb`: relaciones entre variables, series de tiempo, mapa en Folium,
+  Spearman y PCA. Antes se llamaba `2.01-css-EDA.ipynb`.
+- `src/plots.py`: `python -m src.plots` genera las 8 figuras del reporte en `reports/figures/`. Las
+  figuras de faltantes y outliers repiten los pasos de 1.04 sobre el CSV crudo, así que necesitan
+  los crudos de REMAH.
+- `reports/reporte_fase_2.tex`: reporte en LaTeX para Overleaf (hay que subir el `.tex` y la carpeta
+  `figures/`). Compila en **4 páginas**: la 1 con título, equipo, resumen y gráfica principal, y las
+  2 a 4 con el detalle y la bibliografía. La consigna permite **máximo 3 páginas de detalle**; no te
+  pases de ese límite. Si falta una figura, el macro `\figura{archivo}{ancho}` dibuja un recuadro en su lugar.
+
+Pendiente (está marcado entre `[corchetes]` en el `.tex`):
+1. Nombre del equipo, contactos de los integrantes y URL real del repo.
+2. Sección **"Consulta con usuarios"**, que la consigna exige. La redacta el usuario: con quién se
+   consultó, cómo y qué cambió en el análisis.
+3. Cita de la fuente REMAH en la bibliografía (institución y enlace).
+4. Ajustar la descripción espacial con la lectura real del mapa de Folium.
+5. Confirmar con REMAH si los máximos de 69 y 76 µg/m³ de PM2.5/PM10 son saturación del sensor.
+   Esos máximos ya vienen en el archivo fuente.
+6. **Presentación** de menos de 5 minutos y menos de 5 diapositivas con los hallazgos. No se ha empezado.
+7. Hacer commit de todo lo nuevo; al momento de escribir esto no estaba en git.
+
+Discrepancia conocida: el tidy en disco no coincide exactamente con las salidas guardadas en la
+libreta 1.04 (temperatura mínima de 0.54 en el CSV frente a −7.4 en la libreta). Probablemente el
+CSV salió de otra corrida. Si se vuelve a ejecutar 1.04, también hay que volver a correr
+`python -m src.plots` y revisar las cifras del `.tex`.
+
+### Fase 3: sin empezar
+`references/fase_3.md` está vacío. Lo esperado es integrar INEGI y ¿Cómo vamos? para responder los
+"factores" de la pregunta, y terminar el tablero (`reports/dash.py`).
+
+## Hallazgos clave del EDA (cifras verificadas)
+
+- **Estacionalidad:** la mediana de PM2.5 en diciembre-enero (9.0 a 10.3 µg/m³) es casi el doble que
+  en julio-agosto (5.0). Por estación: invierno 8.7, otoño 6.2, primavera 6.0 y verano 5.3.
+- **Ciclo diario:** máximo a las 6-7 h (8.0) y mínimo a las 14-15 h (4.2).
+- **Sin tendencia anual clara:** la mediana anual de PM2.5 va de 5.5 a 6.8.
+- **El 10.8 % de los días-nodo supera la guía diaria de la OMS** (15 µg/m³ de PM2.5).
+- **Spearman:** PM2.5 y PM10 dan ρ = 0.97 (casi redundantes; razón mediana 0.75). Temperatura con
+  PM da −0.31; temperatura con humedad, −0.42; la presión da ≈ 0.
+- **PCA:** dos componentes explican el 71 %. PC1 (45.4 %) es un eje de contaminación y PC2 (25.6 %)
+  uno meteorológico (humedad y presión). No hay clústeres, solo un gradiente continuo.
+- **Faltantes:** se completaron las coordenadas de 2 nodos con el catálogo y se eliminaron CIF
+  Altares y San Pedro. La presión con valor 0 se marcó como faltante y quedan 15,908 (4.83 %), todos
+  de 4 nodos nuevos (Ley del Río, Panteón Yáñez (R), Mariachi, Zapata) que nunca miden presión; no
+  se imputó. La cobertura es muy desigual: solo 5 nodos tienen datos de más del 85 % del periodo.
+- **Outliers:** había valores imposibles en los crudos (−296 °C en Milla Unison, presión de 46,124
+  hPa, humedad del 247 %). IQR marca el 9.4 % de PM2.5 y el 22 % de la presión con límites globales,
+  por eso la presión se trató por nodo. Isolation Forest (contamination de 0.02) marca 6,272 de
+  313,553. Se imputó con la mediana por (nodo, temporada) y los picos de partículas se conservaron.
+
+## Preferencias del usuario
+
+- Respuestas y documentos en español.
+- Pide contenido listo para copiar en Overleaf, así que el LaTeX debe compilar con pdfLaTeX sin cambios.
+- Las figuras van a `reports/figures/` y se generan con `src/plots.py`, no a mano.
+- Nunca inventes cifras: calcúlalas sobre los datos y avisa cuando algo no se pudo verificar.

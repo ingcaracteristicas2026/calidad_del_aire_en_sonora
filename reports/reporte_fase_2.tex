@@ -1,0 +1,350 @@
+% =====================================================================
+%  Reporte Fase 2 · Análisis Exploratorio de Datos
+%  Calidad del aire en Hermosillo
+%  Compilar en Overleaf con pdfLaTeX. Subir las figuras a la carpeta
+%  figures/ (si falta alguna, aparece un recuadro en su lugar).
+% =====================================================================
+\documentclass[11pt,letterpaper]{article}
+
+% ---------- Idioma y codificación ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ---------- Página ----------
+\usepackage[margin=2cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{parskip}
+\setlength{\parskip}{3pt}
+\setlength{\textfloatsep}{8pt}
+\setlength{\intextsep}{6pt}
+
+% ---------- Figuras, tablas, unidades ----------
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small, skip=4pt}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={.}, group-separator={,}, group-minimum-digits=4}
+
+% ---------- Color y enlaces ----------
+\usepackage{xcolor}
+\definecolor{acento}{HTML}{1F5F8B}
+\usepackage[colorlinks=true, linkcolor=acento, urlcolor=acento, citecolor=acento]{hyperref}
+\usepackage[inline]{enumitem}
+\setlist{itemsep=2pt, topsep=4pt}
+
+% ---------- Estilo de títulos ----------
+\titleformat{\section}{\large\bfseries\color{acento}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Calidad del aire en Hermosillo}
+\rhead{\small Fase 2 · EDA}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- Figura con respaldo si falta el archivo ----------
+% \figura{archivo}{ancho}
+\newcommand{\figura}[2]{%
+  \IfFileExists{figures/#1}%
+    {\includegraphics[width=#2]{#1}}%
+    {\fbox{\parbox[c][3.8cm][c]{\dimexpr#2-2\fboxsep\relax}{\centering\small
+      Falta la figura\\\texttt{\detokenize{#1}}}}}}
+
+\newcommand{\pmdos}{PM\textsubscript{2.5}}
+\newcommand{\pmdiez}{PM\textsubscript{10}}
+\newcommand{\ugm}{\si{\micro\gram\per\cubic\metre}}
+
+% =====================================================================
+\begin{document}
+
+% ---------------------------------------------------------------------
+% 1. NOMBRE DEL PROYECTO
+% ---------------------------------------------------------------------
+\begin{center}
+  {\LARGE\bfseries\color{acento} Calidad del aire en Hermosillo}\\[4pt]
+  {\large Fase 2: Análisis exploratorio de datos}\\[2pt]
+  {\small Ingeniería de Características · Maestría en Ciencia de Datos · \today}
+\end{center}
+
+% ---------------------------------------------------------------------
+% 2. EQUIPO
+% ---------------------------------------------------------------------
+\noindent\textbf{Equipo:} \textit{[Nombre del equipo, opcional]}
+
+\noindent
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+  \toprule
+  \textbf{Integrante} & \textbf{Contacto} \\
+  \midrule
+  Carlos Iván Sotomayor & \href{mailto:correo@ejemplo.com}{correo@ejemplo.com} · \href{https://www.linkedin.com/in/usuario}{LinkedIn} \\
+  Manuel Monge          & \href{mailto:correo@ejemplo.com}{correo@ejemplo.com} \\
+  \textit{[Integrante 3]} & \href{mailto:correo@ejemplo.com}{correo@ejemplo.com} \\
+  \textit{[Integrante 4]} & \href{mailto:correo@ejemplo.com}{correo@ejemplo.com} \\
+  \bottomrule
+\end{tabularx}
+
+\noindent Repositorio: \url{https://github.com/ORGANIZACION/calidad_del_aire_en_sonora}
+
+% ---------------------------------------------------------------------
+% 3. RESUMEN
+% ---------------------------------------------------------------------
+\section*{Resumen}
+
+Analizamos \num{329461} registros horarios de 22 sensores de la Red de Monitoreo
+Ambiental de Hermosillo (REMAH) entre julio de 2022 y agosto de 2026. Las
+partículas finas en Hermosillo siguen un \textbf{ciclo estacional y otro diario muy
+marcados}: la mediana de \pmdos{} en diciembre--enero (\num{9.0}--\num{10.3}~\ugm)
+es casi el doble que en julio--agosto (\num{5.0}~\ugm). Además, las concentraciones
+nocturnas y matutinas (\SIrange{7}{8}{\micro\gram\per\cubic\metre} a las 6--7~h)
+superan a las de la tarde (\num{4.2}~\ugm{} a las 14--15~h). La temperatura es la
+variable meteorológica más asociada a las partículas (Spearman
+$\rho = -0.31$), lo que apunta a la inversión térmica invernal y a la menor
+dispersión atmosférica nocturna. No se observa una tendencia anual clara: la
+mediana anual de \pmdos{} se mantiene entre \num{5.5} y \num{6.8}~\ugm.
+
+Las concentraciones típicas son bajas, pero el \textbf{\SI{10.8}{\percent} de los
+días-sensor supera la guía diaria de la OMS para \pmdos{}} (\num{15}~\ugm). Los
+episodios se concentran en invierno y en ciertos nodos
+(\textit{Palma Dorada, Zapata, Mariachi, Ley del Río}, con medianas de
+\num{9}~\ugm{}), frente a \textit{Panteón Yáñez} o \textit{Parque Industrial}
+(\numrange{3}{4}~\ugm). La red es muy desigual en el tiempo: solo cinco nodos
+cubren más del \SI{85}{\percent} del periodo, y la mitad de los sensores
+operó menos de un año. Por eso las comparaciones entre zonas deben hacerse con
+cautela, y por eso será necesario completar la red y sumar las fuentes
+socioeconómicas (INEGI y \textit{Hermosillo ¿Cómo vamos?}) en la siguiente fase.
+
+% ---------------------------------------------------------------------
+% 4. GRÁFICA REPRESENTATIVA
+% ---------------------------------------------------------------------
+\begin{figure}[H]
+  \centering
+  \figura{fig_hallazgo_principal.png}{0.92\linewidth}
+  \caption{Hallazgo principal: mediana de \pmdos{} por mes y hora del día
+  (mapa de calor), todos los nodos, 2022--2026. Las concentraciones más altas se
+  concentran en las noches y mañanas de invierno.}
+  \label{fig:principal}
+\end{figure}
+
+\newpage
+% ---------------------------------------------------------------------
+% 5. DETALLE DE HALLAZGOS (máx. 3 páginas)
+% ---------------------------------------------------------------------
+\section{Datos y alcance}
+
+La unidad de observación es la lectura horaria de un sensor (\texttt{node}) con
+coordenadas, temperatura, humedad, presión, \pmdos{} y \pmdiez{}. El conjunto
+tidy (\texttt{data/processed/calidad\_aire\_hmo\_tidy.csv}) se construyó en la
+fase 1 a partir de la REMAH. Elegimos Hermosillo porque concentra el
+\SI{91}{\percent} de las mediciones del portal estatal de datos abiertos. Los
+análisis se encuentran en \texttt{notebooks/2.02-css-EDA.ipynb}; la limpieza,
+los datos faltantes y los outliers, en \texttt{notebooks/1.04-css-procesamiento-remah.ipynb}.
+El auto-EDA con \textit{ydata-profiling} (\texttt{notebooks/2.01-css-auto-EDA.ipynb},
+publicado en \texttt{reports/auto\_eda\_calidad\_aire.html}) dio el primer
+vistazo. Sus alertas son la presión faltante (\SI{4.8}{\percent}), una
+correlación alta entre \pmdos{} y \pmdiez{} y un \SI{1.2}{\percent} de ceros en
+ambas partículas.
+
+\section{Datos faltantes}
+
+El archivo crudo de la REMAH tiene \num{331923} registros de 24 nodos, sin
+duplicados en (\texttt{Time}, \texttt{node}). Validamos las coordenadas y las
+fechas con \textit{pydantic}, contra los límites geográficos de Sonora (INEGI), y
+encontramos dos tipos de faltantes:
+
+\begin{itemize}
+  \item \textbf{Coordenadas:} faltan en \num{12455} registros de cuatro nodos.
+        Las de \textit{Cobach California} (\num{5506}) y \textit{Deportivo
+        Nacameri} (\num{4487}) se completaron con el catálogo de nodos
+        (\texttt{geo\_nodes\_all.csv}). \textit{CIF Altares} (\num{1990}) y
+        \textit{San Pedro} (\num{472}) no aparecen en el catálogo, así que los
+        eliminamos. Quedan \num{329461} registros de 22 nodos, y la segunda
+        validación ya no encontró errores.
+  \item \textbf{Presión:} el sensor reporta 0 cuando no mide, así que marcamos
+        las lecturas $\le 0$ como faltantes (\num{18370}). Tras eliminar los dos
+        nodos anteriores quedan \num{15908} (\SI{4.83}{\percent}), todas de los
+        cuatro nodos instalados entre diciembre de 2025 y marzo de 2026
+        (\textit{Ley del Río, Panteón Yáñez (R), Mariachi, Zapata}), que
+        \textbf{nunca} han reportado presión (Figura~\ref{fig:faltantes}). Al no
+        haber ninguna referencia en esos nodos, \textbf{no imputamos} la presión.
+\end{itemize}
+
+La Figura~\ref{fig:faltantes} muestra además un faltante \textbf{estructural de
+cobertura}. Solo \textit{Pueblitos, UES, Palma Dorada, La Manga} y
+\textit{Dunas} cubren más del \SI{85}{\percent} de las horas del periodo. Otros
+nodos dejaron de reportar: \textit{Camino Nuevo La Choya} en 2023, y
+\textit{Cuauhtémoc, Parque Industrial, Paseo San Ángel} y \textit{Villas del
+Real} en mayo de 2024. Esto significa que los promedios por fecha mezclan
+conjuntos distintos de sensores, y que las tendencias anuales deben calcularse
+con los nodos de cobertura alta.
+
+\begin{figure}[H]
+  \centering
+  \figura{fig_presion_faltante.png}{0.68\linewidth}
+  \caption{Porcentaje de presión faltante por nodo y mes. En gris, los meses en
+  que el nodo no reportó.}
+  \label{fig:faltantes}
+\end{figure}
+
+\section{Anomalías (outliers)}
+
+Los datos crudos traen \textbf{valores físicamente imposibles}
+(Figura~\ref{fig:outliers}a): temperaturas de \SI{-296.2}{\celsius} a
+\SI{272.1}{\celsius}, humedad de hasta \SI{247}{\percent}, presión de hasta
+\num{46124}~hPa y \pmdos{} negativa (\num{-15}~\ugm). Las temperaturas más bajas
+se repiten en el nodo \textit{Milla Unison} (\num{-296}, \num{-281},
+\num{-268}~\si{\celsius}), lo que indica una falla de ese sensor. Comparamos dos
+técnicas:
+
+\begin{itemize}
+  \item \textbf{IQR} ($1.5\times$IQR, univariada). Con límites globales marca el
+        \SI{9.36}{\percent} de \pmdos{} ($>19.2$~\ugm), el \SI{8.51}{\percent}
+        de \pmdiez{}, el \SI{0.79}{\percent} de la humedad, el
+        \SI{0.38}{\percent} de la temperatura y el \SI{22.1}{\percent} de la
+        presión. La presión base cambia de un nodo a otro, por eso sus límites
+        se calcularon \textbf{por nodo}.
+  \item \textbf{Isolation Forest} (multivariada; 200 árboles,
+        \texttt{RobustScaler}, \texttt{contamination}~$=0.02$). Marca
+        \num{6272} de \num{313553} registros completos. Casi todos son
+        combinaciones de \pmdos{} alta con temperatura baja, es decir, el patrón
+        invernal (Figura~\ref{fig:outliers}b). Lo usamos solo como diagnóstico.
+\end{itemize}
+
+\textbf{Tratamiento.} Los valores atípicos se reemplazaron por la
+\textbf{mediana} de su grupo (nodo, temporada): \num{1591} temperaturas y
+\num{11721} presiones detectadas con IQR por nodo, \num{109} humedades fuera de
+$[0, 100]$ y \num{1} valor negativo de \pmdos{}. Los picos de partículas
+\textbf{no se eliminaron}, porque corresponden a episodios reales de
+contaminación. Los máximos de 69 y 76~\ugm{} ya vienen así en el archivo fuente
+y habrá que confirmar con la REMAH si se trata de una saturación del sensor.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.56\linewidth}
+    \centering\figura{fig_boxplots_crudos.png}{\linewidth}
+    \caption{Distribuciones crudas.}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.42\linewidth}
+    \centering\figura{fig_isolation_forest.png}{\linewidth}
+    \caption{Isolation Forest (muestra de \num{20000}).}
+  \end{subfigure}
+  \caption{Detección de anomalías.}
+  \label{fig:outliers}
+\end{figure}
+
+\section{Relaciones entre variables}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.38\linewidth}
+    \centering\figura{fig_ciclo_diario.png}{\linewidth}
+    \caption{Mediana de \pmdos{} por hora.}
+  \end{subfigure}\hspace{0.04\linewidth}
+  \begin{subfigure}{0.38\linewidth}
+    \centering\figura{fig_serie_diaria_pm25.png}{\linewidth}
+    \caption{Promedio diario de \pmdos{}.}
+  \end{subfigure}
+  \caption{Patrones temporales de \pmdos{}.}
+  \label{fig:temporal}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Ciclo diario:} máximo a las 6--7~h (\num{8.0}~\ugm), con el
+        tráfico matutino, y mínimo a las 14--15~h (\num{4.2}~\ugm), la hora de
+        mayor mezcla atmosférica.
+  \item \textbf{Estacionalidad:} medianas de invierno \num{8.7}, otoño
+        \num{6.2}, primavera \num{6.0} y verano \num{5.3}~\ugm. Cada invierno, la
+        media móvil cruza la guía de la OMS (Figura~\ref{fig:temporal}b).
+  \item \textbf{Meteorología y espacio:} los valores altos se agrupan a
+        temperatura baja, y la presión no muestra ningún patrón. Las medianas
+        más altas están en \textit{Palma Dorada, Mariachi, Zapata} y \textit{Ley
+        del Río} \textit{[ajustar con la lectura del mapa]}.
+\end{itemize}
+
+\section{Correlación y reducción de dimensionalidad}
+
+Usamos Spearman porque las variables son asimétricas. \pmdos{} y \pmdiez{} son
+casi redundantes ($\rho=0.97$; razón mediana \num{0.75}): dominan las partículas
+finas, típicas de la combustión. La temperatura se relaciona negativamente con
+las partículas ($\rho=-0.31$) y con la humedad ($\rho=-0.42$), y la presión no
+muestra relación ($\rho\approx0$). En el \textbf{PCA} con variables
+estandarizadas, dos componentes explican el \SI{71.0}{\percent} de la varianza.
+\textbf{PC1} (\SI{45.4}{\percent}) es un eje de contaminación (\pmdos{} $0.62$,
+\pmdiez{} $0.62$, temperatura $-0.43$), y \textbf{PC2} (\SI{25.6}{\percent}) uno
+meteorológico (humedad $0.66$, presión $-0.52$). No aparecen grupos sino un
+gradiente continuo, así que conviene describir los episodios con umbrales y no
+con clústeres.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.33\linewidth}
+    \centering\figura{fig_spearman.png}{\linewidth}
+    \caption{Matriz de Spearman.}
+  \end{subfigure}\hspace{0.04\linewidth}
+  \begin{subfigure}{0.40\linewidth}
+    \centering\figura{fig_pca.png}{\linewidth}
+    \caption{PCA (muestra de \num{20000} registros).}
+  \end{subfigure}
+  \caption{Correlación y reducción de dimensionalidad.}
+  \label{fig:corr_pca}
+\end{figure}
+
+\section{Consulta con usuarios}
+
+\textit{[Describir con quién se consultó (ciudadanía o tomadores de decisiones),
+cómo y cuándo, y qué cambió en el análisis. Ejemplo: ``Mostramos el ciclo
+diario a \dots; nos pidieron traducir los valores a categorías de riesgo (índice
+AIRE y SALUD) y priorizar la comparación por colonia''.]}
+
+\section{Conclusiones y siguientes pasos}
+
+\begin{enumerate}
+  \item Las variables de \textbf{hora} y \textbf{mes/estación} son las de mayor
+        valor para las fases siguientes; las de presión, el menor.
+  \item Usaremos solo \pmdos{} como variable objetivo, porque \pmdiez{} es
+        redundante con ella.
+  \item Construiremos indicadores diarios por nodo (excedencias de la OMS y de la
+        NOM-025-SSA1-2021) y los cruzaremos con variables socioeconómicas de
+        INEGI y con la percepción ciudadana de \textit{Hermosillo ¿Cómo vamos?}
+        para responder qué factores influyen en la calidad del aire.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+% BIBLIOGRAFÍA
+% ---------------------------------------------------------------------
+\begin{thebibliography}{9}\footnotesize
+  \setlength{\itemsep}{0pt}
+  \bibitem{oms2021} Organización Mundial de la Salud (2021).
+    \textit{WHO global air quality guidelines: particulate matter (PM2.5 and
+    PM10), ozone, nitrogen dioxide, sulfur dioxide and carbon monoxide}.
+    Ginebra: OMS. \url{https://www.who.int/publications/i/item/9789240034228}
+  \bibitem{nom025} Secretaría de Salud (2021). \textit{NOM-025-SSA1-2021,
+    Salud ambiental. Criterio para evaluar la calidad del aire ambiente, con
+    respecto a las partículas suspendidas PM10 y PM2.5}. Diario Oficial de la
+    Federación.
+  \bibitem{sonora} Gobierno del Estado de Sonora, PROAES. \textit{Calidad del
+    aire}. Portal de Datos Abiertos de Sonora.
+    \url{https://datos.sonora.gob.mx/dataset/Calidad\%20del\%20aire}
+  \bibitem{remah} Red de Monitoreo Ambiental de Hermosillo (REMAH).
+    \textit{[Institución y enlace del conjunto de datos]}.
+  \bibitem{hcv} Hermosillo ¿Cómo vamos? (2025). \textit{Encuesta de
+    Percepción Ciudadana}. \url{https://hermosillocomovamos.org/}
+  \bibitem{liu2008} Liu, F. T., Ting, K. M. y Zhou, Z.-H. (2008). Isolation
+    Forest. \textit{IEEE International Conference on Data Mining}, 413--422.
+  \bibitem{jolliffe} Jolliffe, I. T. y Cadima, J. (2016). Principal component
+    analysis: a review and recent developments. \textit{Phil. Trans. R. Soc. A},
+    374: 20150202.
+\end{thebibliography}
+
+\end{document}
