@@ -24,7 +24,7 @@
 
 % ---------- Figuras, tablas, unidades ----------
 \usepackage{graphicx}
-\graphicspath{{figures/}}
+\graphicspath{{figures/}{../../figures/}} % Overleaf: figures/ junto al .tex; repo: reports/figures/
 \usepackage{float}
 \usepackage{caption}
 \captionsetup{font=small, skip=4pt}
@@ -57,10 +57,13 @@
 % ---------- Figura con respaldo si falta el archivo ----------
 % \figura{archivo}{ancho}
 \newcommand{\figura}[2]{%
-  \IfFileExists{figures/#1}%
-    {\includegraphics[width=#2]{#1}}%
-    {\fbox{\parbox[c][3.8cm][c]{\dimexpr#2-2\fboxsep\relax}{\centering\small
-      Falta la figura\\\texttt{\detokenize{#1}}}}}}
+  \IfFileExists{figures/#1}{\def\hayfig{1}}{\IfFileExists{../../figures/#1}{\def\hayfig{1}}{\def\hayfig{0}}}%
+  \ifnum\hayfig=1
+    \includegraphics[width=#2]{#1}%
+  \else
+    \fbox{\parbox[c][3.8cm][c]{\dimexpr#2-2\fboxsep\relax}{\centering\small
+      Falta la figura\\\texttt{\detokenize{#1}}}}%
+  \fi}
 
 \newcommand{\pmdos}{PM\textsubscript{2.5}}
 \newcommand{\pmdiez}{PM\textsubscript{10}}
@@ -81,21 +84,19 @@
 % ---------------------------------------------------------------------
 % 2. EQUIPO
 % ---------------------------------------------------------------------
-\noindent\textbf{Equipo:} \textit{[Nombre del equipo, opcional]}
 
 \noindent
 \begin{tabularx}{\linewidth}{@{}lX@{}}
   \toprule
   \textbf{Integrante} & \textbf{Contacto} \\
   \midrule
-  Carlos Iván Sotomayor & \href{mailto:correo@ejemplo.com}{correo@ejemplo.com} · \href{https://www.linkedin.com/in/usuario}{LinkedIn} \\
-  Manuel Monge          & \href{mailto:correo@ejemplo.com}{correo@ejemplo.com} \\
-  \textit{[Integrante 3]} & \href{mailto:correo@ejemplo.com}{correo@ejemplo.com} \\
-  \textit{[Integrante 4]} & \href{mailto:correo@ejemplo.com}{correo@ejemplo.com} \\
+  Carlos Iván Sotomayor Samaniego & a226230011@unison.mx \\
+  Manuel Crisólogo Monge          & correo@ejemplo.com \\
+  Manuel Francisco Valenzuela Maldonado & a219222937@unison.mx \\
   \bottomrule
 \end{tabularx}
 
-\noindent Repositorio: \url{https://github.com/ORGANIZACION/calidad_del_aire_en_sonora}
+\noindent Repositorio: \url{https://github.com/ingcaracteristicas2026/calidad_del_aire_en_sonora}
 
 % ---------------------------------------------------------------------
 % 3. RESUMEN
@@ -122,8 +123,7 @@ episodios se concentran en invierno y en ciertos nodos
 (\numrange{3}{4}~\ugm). La red es muy desigual en el tiempo: solo cinco nodos
 cubren más del \SI{85}{\percent} del periodo, y la mitad de los sensores
 operó menos de un año. Por eso las comparaciones entre zonas deben hacerse con
-cautela, y por eso será necesario completar la red y sumar las fuentes
-socioeconómicas (INEGI y \textit{Hermosillo ¿Cómo vamos?}) en la siguiente fase.
+discresión.
 
 % ---------------------------------------------------------------------
 % 4. GRÁFICA REPRESENTATIVA
@@ -146,15 +146,7 @@ socioeconómicas (INEGI y \textit{Hermosillo ¿Cómo vamos?}) en la siguiente fa
 La unidad de observación es la lectura horaria de un sensor (\texttt{node}) con
 coordenadas, temperatura, humedad, presión, \pmdos{} y \pmdiez{}. El conjunto
 tidy (\texttt{data/processed/calidad\_aire\_hmo\_tidy.csv}) se construyó en la
-fase 1 a partir de la REMAH. Elegimos Hermosillo porque concentra el
-\SI{91}{\percent} de las mediciones del portal estatal de datos abiertos. Los
-análisis se encuentran en \texttt{notebooks/2.02-css-EDA.ipynb}; la limpieza,
-los datos faltantes y los outliers, en \texttt{notebooks/1.04-css-procesamiento-remah.ipynb}.
-El auto-EDA con \textit{ydata-profiling} (\texttt{notebooks/2.01-css-auto-EDA.ipynb},
-publicado en \texttt{reports/auto\_eda\_calidad\_aire.html}) dio el primer
-vistazo. Sus alertas son la presión faltante (\SI{4.8}{\percent}), una
-correlación alta entre \pmdos{} y \pmdiez{} y un \SI{1.2}{\percent} de ceros en
-ambas partículas.
+fase 1 a partir de la REMAH. Originalmente, los datos venían del portal de datos abiertos de sonora y el alcance era hacer un análisis en todo el estado; sin embargo, el \SI{91}{\percent} de los datos provenian del municipio de Hermosillo y abarcaban los mayores rangos de fechas, así que se redujo el análisis a solo este municipio. Otra observación es que el rango de datos no era suficiente para contemplar datos de 2025 ni 2026, es por eso que decidimos apoyarnos de la REMAH para aumentar la calidad de los datos y la cobertura del análisis.
 
 \section{Datos faltantes}
 
@@ -267,15 +259,13 @@ y habrá que confirmar con la REMAH si se trata de una saturación del sensor.
         \num{6.2}, primavera \num{6.0} y verano \num{5.3}~\ugm. Cada invierno, la
         media móvil cruza la guía de la OMS (Figura~\ref{fig:temporal}b).
   \item \textbf{Meteorología y espacio:} los valores altos se agrupan a
-        temperatura baja, y la presión no muestra ningún patrón. Las medianas
-        más altas están en \textit{Palma Dorada, Mariachi, Zapata} y \textit{Ley
-        del Río} \textit{[ajustar con la lectura del mapa]}.
+        temperatura baja, y la presión no muestra ningún patrón.
 \end{itemize}
 
 \section{Correlación y reducción de dimensionalidad}
 
 Usamos Spearman porque las variables son asimétricas. \pmdos{} y \pmdiez{} son
-casi redundantes ($\rho=0.97$; razón mediana \num{0.75}): dominan las partículas
+casi redundantes ($\rho=0.97$): dominan las partículas
 finas, típicas de la combustión. La temperatura se relaciona negativamente con
 las partículas ($\rho=-0.31$) y con la humedad ($\rho=-0.42$), y la presión no
 muestra relación ($\rho\approx0$). En el \textbf{PCA} con variables

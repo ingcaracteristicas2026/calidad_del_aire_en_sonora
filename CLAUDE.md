@@ -67,7 +67,7 @@ Hecho:
 - `src/plots.py`: `python -m src.plots` genera las 8 figuras del reporte en `reports/figures/`. Las
   figuras de faltantes y outliers repiten los pasos de 1.04 sobre el CSV crudo, así que necesitan
   los crudos de REMAH.
-- `reports/reporte_fase_2.tex`: reporte en LaTeX para Overleaf (hay que subir el `.tex` y la carpeta
+- `reports/fase-2/reporte-fase-2/reporte_fase_2.tex`: reporte en LaTeX para Overleaf (hay que subir el `.tex` y la carpeta
   `figures/`). Compila en **4 páginas**: la 1 con título, equipo, resumen y gráfica principal, y las
   2 a 4 con el detalle y la bibliografía. La consigna permite **máximo 3 páginas de detalle**; no te
   pases de ese límite. Si falta una figura, el macro `\figura{archivo}{ancho}` dibuja un recuadro en su lugar.
@@ -87,6 +87,15 @@ Discrepancia conocida: el tidy en disco no coincide exactamente con las salidas 
 libreta 1.04 (temperatura mínima de 0.54 en el CSV frente a −7.4 en la libreta). Probablemente el
 CSV salió de otra corrida. Si se vuelve a ejecutar 1.04, también hay que volver a correr
 `python -m src.plots` y revisar las cifras del `.tex`.
+
+Estructura de entregables de la fase 2 (desde 2026-11-10):
+- `reports/fase-2/reporte-fase-2/`: `reporte_fase_2.tex` (versión actual, narrativa centrada en el incendio
+  de Sam's) y `reporte_fase_2_v1_general.tex` (versión anterior, EDA general). Leen las figuras de
+  `reports/figures/` (`\graphicspath{{figures/}{../../figures/}}`), así que funcionan en el repo y en Overleaf.
+- `reports/fase-2/presentación-fase-2/`: presentación en LaTeX (Beamer) basada en el reporte. Vacía: el usuario
+  va a compartir un template antes de empezarla.
+- Figuras de los casos de incendios: `src/casos.py` (mapa estático con teselas de Esri cacheadas en
+  `data/interim/tiles`). `src/features.py` calcula el Índice AIRE Y SALUD si el tidy no lo trae.
 
 ### Fase 3: sin empezar
 `references/fase_3.md` está vacío. Lo esperado es integrar INEGI y ¿Cómo vamos? para responder los

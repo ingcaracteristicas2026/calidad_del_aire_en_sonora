@@ -207,3 +207,14 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+# LaTeX (archivos auxiliares de compilación)
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.nav
+*.snm
+*.vrb

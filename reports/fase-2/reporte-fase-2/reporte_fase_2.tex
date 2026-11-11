@@ -1,0 +1,326 @@
+% =====================================================================
+%  Reporte Fase 2 · Análisis Exploratorio de Datos
+%  Calidad del aire en Hermosillo: las consecuencias con números
+%  Compilar en Overleaf con pdfLaTeX. Subir las figuras a la carpeta
+%  figures/ (si falta alguna, aparece un recuadro en su lugar).
+%  Las figuras se generan con: python -m src.plots
+%  Versión anterior (EDA general): reporte_fase_2_v1_general.tex
+%  En el repo las figuras se leen de reports/figures/ (../../figures/)
+% =====================================================================
+\documentclass[11pt,letterpaper]{article}
+
+% ---------- Idioma y codificación ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ---------- Página ----------
+\usepackage[margin=2cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{parskip}
+\setlength{\parskip}{3pt}
+\setlength{\textfloatsep}{8pt}
+\setlength{\intextsep}{6pt}
+
+% ---------- Figuras, tablas, unidades ----------
+\usepackage{graphicx}
+\graphicspath{{figures/}{../../figures/}} % Overleaf: figures/ junto al .tex; repo: reports/figures/
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small, skip=4pt}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={.}, group-separator={,}, group-minimum-digits=4}
+
+% ---------- Color y enlaces ----------
+\usepackage{xcolor}
+\definecolor{acento}{HTML}{1F5F8B}
+\usepackage[colorlinks=true, linkcolor=acento, urlcolor=acento, citecolor=acento]{hyperref}
+\usepackage[inline]{enumitem}
+\setlist{itemsep=2pt, topsep=4pt}
+
+% ---------- Estilo de títulos ----------
+\titleformat{\section}{\large\bfseries\color{acento}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{9pt}{3pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Calidad del aire en Hermosillo}
+\rhead{\small Fase 2 · EDA y caso de estudio}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- Figura con respaldo si falta el archivo ----------
+% \figura{archivo}{ancho}
+\newcommand{\figura}[2]{%
+  \IfFileExists{figures/#1}{\def\hayfig{1}}{\IfFileExists{../../figures/#1}{\def\hayfig{1}}{\def\hayfig{0}}}%
+  \ifnum\hayfig=1
+    \includegraphics[width=#2]{#1}%
+  \else
+    \fbox{\parbox[c][3.8cm][c]{\dimexpr#2-2\fboxsep\relax}{\centering\small
+      Falta la figura\\\texttt{\detokenize{#1}}}}%
+  \fi}
+
+\newcommand{\pmdos}{PM\textsubscript{2.5}}
+\newcommand{\pmdiez}{PM\textsubscript{10}}
+\newcommand{\ugm}{\si{\micro\gram\per\cubic\metre}}
+
+% =====================================================================
+\begin{document}
+
+% ---------------------------------------------------------------------
+% 1. NOMBRE DEL PROYECTO
+% ---------------------------------------------------------------------
+\begin{center}
+  {\LARGE\bfseries\color{acento} Calidad del aire en Hermosillo:\\[2pt]
+   las consecuencias con números}\\[5pt]
+  {\large Fase 2: Análisis exploratorio · Caso de estudio del incendio en Sam's}\\[2pt]
+  {\small Ingeniería de Características · Maestría en Ciencia de Datos · \today}
+\end{center}
+
+% ---------------------------------------------------------------------
+% 2. EQUIPO
+% ---------------------------------------------------------------------
+\noindent
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+  \toprule
+  \textbf{Integrante} & \textbf{Contacto} \\
+  \midrule
+  Carlos Iván Sotomayor Samaniego & a226230011@unison.mx \\
+  Manuel Crisólogo Monge          & correo@ejemplo.com \\
+  Manuel Francisco Valenzuela Maldonado & a219222937@unison.mx \\
+  \bottomrule
+\end{tabularx}
+
+\noindent Repositorio: \url{https://github.com/ingcaracteristicas2026/calidad_del_aire_en_sonora}
+
+% ---------------------------------------------------------------------
+% 3. RESUMEN
+% ---------------------------------------------------------------------
+\section*{Resumen}
+
+El 12 de febrero de 2026, a las 03:30, se incendió la tienda Sam's de Hermosillo. El
+sensor de la Red de Monitoreo Ambiental de Hermosillo (REMAH) más cercano, \textit{Ley
+del Río}, a solo \SI{0.4}{km}, registró hora y media después
+\textbf{\SI{279}{\percent} más \pmdos{} de lo habitual para esa hora}, y se mantuvo
+entre \SI{180}{\percent} y \SI{319}{\percent} por encima hasta las 14:00. Su promedio
+del día, \num{31.0}~\ugm, fue \textbf{el doble de la guía diaria de la OMS}. El
+efecto también llegó a \textbf{4--6~km al norte}: Panteón Yáñez, Cobach Reforma y UES
+tuvieron esa mañana su mayor subida de la semana, mientras que los nodos del poniente,
+a 8--11~km, se mantuvieron en su nivel habitual (Figura~\ref{fig:mapa}).
+
+Los datos también marcan límites. El incendio ocurrió durante un episodio invernal
+que ya había empezado el día anterior, así que no se le pueden atribuir los días
+siguientes ni cuantificar su aporte sin datos de viento. Y en el incendio de Waldo's
+(1 de noviembre de 2025) no hubo ningún sensor activo a menos de \SI{2}{km}, por lo
+que la red no lo pudo detectar. \textbf{Detectar un evento así depende de tener un
+sensor activo a menos de un kilómetro.}
+
+% ---------------------------------------------------------------------
+% 4. GRÁFICA REPRESENTATIVA
+% ---------------------------------------------------------------------
+\begin{figure}[H]
+  \centering
+  \figura{fig_sams_mapa.png}{\linewidth}
+  \caption{Hallazgo principal: sensores de la REMAH alrededor del incendio de Sam's,
+  con anillos a 2 y \SI{5}{km}. El valor de cada nodo es su promedio de \pmdos{} entre
+  las 04:00 y las 14:00 del 12 de febrero de 2026, expresado como \% sobre lo habitual
+  a la misma hora (mediana de sus 28 días previos).}
+  \label{fig:mapa}
+\end{figure}
+
+\newpage
+% ---------------------------------------------------------------------
+% 5. DETALLE DE HALLAZGOS (máx. 3 páginas)
+% ---------------------------------------------------------------------
+\section{Preguntas y alcance}
+
+El proyecto busca entender cómo ha evolucionado la calidad del aire en Hermosillo y
+qué factores la han afectado. En esta fase nos enfocamos en un tipo de factor que la
+ciudadanía percibe directamente: \textbf{los incendios urbanos}. Para los incendios
+de Sam's (12-feb-2026, 03:30) y Waldo's (01-nov-2025, 15:03), las preguntas son:
+\begin{enumerate*}[label=(\arabic*)]
+  \item ¿qué tan graves fueron sus efectos horas y días después?,
+  \item ¿hasta dónde llegaron?, y
+  \item ¿qué patrones comparten?
+\end{enumerate*}
+
+\section{Datos, limpieza y procesamiento}
+
+\textbf{Fuentes.} Al principio trabajamos con las mediciones del Portal de Datos
+Abiertos de Sonora (PROAES) para todo el estado. El \SI{91}{\percent} de esos
+datos era de Hermosillo, pero solo cubrían 2024--2025, así que acotamos el análisis
+al municipio y adoptamos como fuente principal la \textbf{REMAH}: lecturas horarias
+de \pmdos{}, \pmdiez{}, temperatura, humedad y presión de 24 sensores fijos con
+coordenadas, entre julio de 2022 y agosto de 2026.
+
+\textbf{Limpieza} (\texttt{1.04-css-procesamiento-remah.ipynb}). Partimos de
+\num{331923} registros sin duplicados por nodo y hora.
+\begin{itemize}
+  \item \textit{Faltantes:} completamos las coordenadas de dos nodos con el catálogo
+        de la red y eliminamos dos nodos sin ubicación (CIF Altares y San Pedro).
+        Quedan \num{329461} registros de 22 nodos. La presión con valor 0 se marcó como
+        faltante (\SI{4.8}{\percent}) y no se imputó.
+  \item \textit{Valores imposibles:} temperaturas de \SI{-296}{\celsius}, humedad de
+        \SI{247}{\percent} o \pmdos{} negativa. Los detectamos con IQR por nodo y con
+        Isolation Forest, y los reemplazamos por la mediana del nodo en la temporada.
+  \item \textbf{Los picos de partículas se conservaron.} Solo corregimos valores
+        físicamente imposibles, así que el humo de un incendio sigue visible en los datos.
+\end{itemize}
+
+\textbf{Procesamiento orientado al caso}
+(\texttt{2.03-css-caso-estudio-incendios.ipynb}):
+\begin{itemize}
+  \item \textit{Hora local:} confirmamos que \texttt{Time} está en hora local porque
+        la temperatura mediana es máxima a las 15:00.
+  \item \textit{Series duplicadas:} Deportivo Nacameri y La Manga reportan valores
+        idénticos en el \SI{99.98}{\percent} de sus horas comunes. Uno de los dos
+        está mal etiquetado, así que ninguno se usa para ubicar el efecto.
+  \item \textit{Tipo de sensor:} los nodos instalados a finales de 2025 reportan
+        enteros y tienen un nivel habitual más alto. Por eso cada nodo se compara
+        consigo mismo y no con los demás.
+  \item \textit{Índice AIRE Y SALUD:} lo calculamos según la NOM-172-SEMARNAT-2019
+        (promedio móvil ponderado de 12~h) para traducir las mediciones al semáforo
+        oficial de riesgo.
+\end{itemize}
+
+\textbf{Por qué comparar contra la misma hora.} El EDA general mostró que la
+\pmdos{} de Hermosillo sube cada madrugada y cada invierno por la inversión térmica:
+la mediana a las 6--7~h (\num{8.0}~\ugm) duplica la de las 14--15~h (\num{4.2}). Un
+pico nocturno en febrero puede ser normal, así que cada lectura se compara con lo
+habitual \textbf{para ese nodo y a esa hora}. Usamos tres comparaciones:
+
+\begin{table}[H]
+  \centering\small
+  \caption{Las tres comparaciones aplicadas a cada incendio.}
+  \label{tab:metodo}
+  \begin{tabularx}{\linewidth}{@{}lXX@{}}
+    \toprule
+    Comparación & Pregunta & Medida \\
+    \midrule
+    1. Línea base   & ¿El pico del día fue raro para el nodo? & Pico frente al percentil 95 de sus 28 días previos \\
+    2. Hora habitual & ¿Subió más de lo normal a esa hora? & Lectura frente a la mediana del nodo a esa hora en los 28 días previos \\
+    3. Días vecinos & ¿Pasó lo mismo en días sin incendio? & La comparación 2, de 4 días antes a 4 días después \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Sam's: qué tan grave y hasta dónde}
+
+\textbf{Horas después.} Ese día reportaron 12 de los 22 nodos. \textit{Ley del Río},
+a \SI{0.4}{km}, pasó de un nivel apenas elevado antes del incendio (entre
+\SI{11}{\percent} y \SI{63}{\percent} sobre lo habitual) a
+\textbf{+\SI{279}{\percent} a las 05:00}, y se mantuvo entre +\SI{180}{\percent} y
++\SI{319}{\percent} hasta las 14:00 (Figura~\ref{fig:exceso}). Su pico de
+\num{65.0}~\ugm{} (11:00) superó en \SI{86}{\percent} su nivel alto habitual (p95) y
+fue mayor que el de cada uno de los 28 días previos. Acumuló 17 horas por encima de
+\num{15}~\ugm{} y regresó a la normalidad hacia las 17:00. En el semáforo oficial,
+sumó 10 horas "Aceptable" o peor y 2 horas "Mala".
+
+\begin{figure}[H]
+  \centering
+  \figura{fig_sams_exceso.png}{0.72\linewidth}
+  \caption{\% sobre lo habitual por hora y nodo el 12-feb-2026. Rojo: por encima;
+  azul: por debajo; gris: sin lectura. Filas ordenadas por distancia al incendio.}
+  \label{fig:exceso}
+\end{figure}
+
+\textbf{Hasta dónde.} La señal no se limitó al nodo vecino. Entre las 08:00 y las
+11:00, el corredor norte tuvo su mayor subida de la semana: Panteón Yáñez
+(\SI{4.0}{km}) +\SI{289}{\percent}, Cobach Reforma (\SI{4.6}{km})
++\SI{275}{\percent} y UES (\SI{5.9}{km}) +\SI{553}{\percent}. Al poniente, Dunas y
+Palma Dorada (8--\SI{10}{km}) no pasaron de +\SI{31}{\percent}, y Mariachi, al
+oriente (\SI{2.7}{km}), apenas subió. Promediando de 04:00 a 14:00
+(Figura~\ref{fig:mapa}), los nodos del norte quedaron entre +\SI{47}{\percent} y
++\SI{152}{\percent}, y en ninguno de ellos otro día de esa semana pasó de
++\SI{47}{\percent}. Hay un vacío: los otros nodos a menos de \SI{2}{km}
+(Zapata y Milla Unison) estaban apagados.
+
+\textbf{Días después.} El incendio coincidió con un episodio invernal
+(Figura~\ref{fig:dias}). Ley del Río ya había subido entre +\SI{226}{\percent} y
++\SI{348}{\percent} la madrugada del 11 de febrero, \emph{antes} del incendio, y
+repitió esos niveles las madrugadas del 13 y 14. Por eso los días siguientes no se
+pueden atribuir al incendio. Lo que sí distingue al 12 de febrero es lo que ocurrió
+de día: al mediodía (11--14~h) Ley del Río promedió +\SI{250}{\percent}, cuando
+ningún otro día del 8 al 16 de febrero pasó de +\SI{69}{\percent}.
+
+\begin{figure}[H]
+  \centering
+  \figura{fig_sams_dias_vecinos.png}{0.66\linewidth}
+  \caption{Ley del Río, \% sobre lo habitual por día y hora, del 8 al 16 de febrero de
+  2026. Recuadro: día del incendio; línea punteada: 03:30.}
+  \label{fig:dias}
+\end{figure}
+
+\section{Waldo's y los patrones entre ambos casos}
+
+El 1 de noviembre de 2025 solo reportaron 7 de los 22 nodos. El activo más cercano,
+Cárcamo (\SI{2.0}{km}), no tenía lecturas de 07:00 a 17:00, un hueco que se repite
+casi a diario desde agosto de 2025 y que ya viene en el archivo fuente. En las 12
+horas posteriores llegó como máximo a +\SI{42}{\percent}, y la tarde del incendio
+quedó dentro del rango de los días vecinos (Figura~\ref{fig:comparacion}).
+
+\begin{figure}[H]
+  \centering
+  \figura{fig_comparacion_casos.png}{0.70\linewidth}
+  \caption{Respuesta del nodo activo más cercano en las 6 horas previas y las 12
+  posteriores a cada incendio. ×: hora sin lectura.}
+  \label{fig:comparacion}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{La distancia lo es todo.} Con un sensor a \SI{0.4}{km} el incendio
+        fue evidente; con uno a \SI{2}{km}, y con huecos, fue invisible.
+  \item \textbf{El ranking absoluto engaña.} En Waldo's, el pico más alto del día
+        fue de Palma Dorada, a \SI{9.8}{km} y unas 12 horas \emph{antes} del incendio.
+        En Sam's, Mariachi promedió por encima de la guía de la OMS, pero ese es su
+        nivel habitual. Solo comparar cada nodo consigo mismo aísla el evento.
+  \item \textbf{El semáforo comunica, pero no detecta.} Con el Índice AIRE Y SALUD,
+        Waldo's fue un día "Bueno" y Sam's sumó 2 horas "Malas", menos que el 11 de
+        febrero (3) y el 13 (6) en el mismo nodo.
+\end{enumerate}
+
+\section{Consulta con usuarios}
+
+\textit{[Describir con quién se consultó (ciudadanía o tomadores de decisiones),
+cómo y cuándo, y qué cambió en el análisis.]}
+
+\section{Limitaciones y siguientes pasos}
+
+Sin datos de viento no podemos confirmar la dirección del humo ni separar su aporte
+del episodio invernal, así que sumaremos datos meteorológicos (SMN/CONAGUA) en la
+siguiente fase. También reportaremos a la REMAH los problemas de calidad encontrados
+(la serie duplicada, el hueco diurno de Cárcamo y la diferencia de nivel entre tipos
+de sensor) y llevaremos el mapa y el semáforo al tablero, que es donde la ciudadanía
+podría ver un evento así casi en tiempo real.
+
+% ---------------------------------------------------------------------
+% BIBLIOGRAFÍA
+% ---------------------------------------------------------------------
+\begin{thebibliography}{9}\footnotesize
+  \setlength{\itemsep}{0pt}
+  \bibitem{remah} Red de Monitoreo Ambiental de Hermosillo (REMAH).
+    \textit{[Institución y enlace del conjunto de datos]}.
+  \bibitem{nom172} Secretaría de Medio Ambiente y Recursos Naturales (2019).
+    \textit{NOM-172-SEMARNAT-2019, Lineamientos para la obtención y comunicación del
+    Índice de Calidad del Aire y Riesgos a la Salud}. Diario Oficial de la Federación.
+    \url{https://dof.gob.mx/normasOficiales/8009/semarnat11_C/semarnat11_C.html}
+  \bibitem{oms2021} Organización Mundial de la Salud (2021).
+    \textit{WHO global air quality guidelines: particulate matter (PM2.5 and PM10),
+    ozone, nitrogen dioxide, sulfur dioxide and carbon monoxide}. Ginebra: OMS.
+    \url{https://www.who.int/publications/i/item/9789240034228}
+  \bibitem{sonora} Gobierno del Estado de Sonora, PROAES. \textit{Calidad del aire}.
+    Portal de Datos Abiertos de Sonora.
+    \url{https://datos.sonora.gob.mx/dataset/Calidad\%20del\%20aire}
+  \bibitem{liu2008} Liu, F. T., Ting, K. M. y Zhou, Z.-H. (2008). Isolation Forest.
+    \textit{IEEE International Conference on Data Mining}, 413--422.
+\end{thebibliography}
+
+\end{document}

@@ -1,6 +1,7 @@
 """Figuras del reporte de la fase 2 (EDA).
 
-Genera los PNG que usa ``reports/reporte_fase_2.tex`` en ``reports/figures/``.
+Genera los PNG que usa ``reports/fase-2/reporte-fase-2/reporte_fase_2.tex`` en ``reports/figures/``, incluidas las
+figuras de los casos de estudio de incendios (``src/casos.py``).
 
     python -m src.plots            # o: make figures
 
@@ -23,6 +24,7 @@ from sklearn.ensemble import IsolationForest
 from sklearn.preprocessing import RobustScaler, StandardScaler
 import typer
 
+from src.casos import generar as generar_casos
 from src.config import FIGURES_DIR, PROCESSED_DATA_DIR, RAW_DATA_DIR
 
 app = typer.Typer()
@@ -256,6 +258,7 @@ def main(salida: Path = FIGURES_DIR) -> None:
     fig_serie_diaria(df, salida)
     fig_spearman(df, salida)
     fig_pca(df, salida)
+    generar_casos(df, salida)
     logger.success(f"Figuras en {salida}")
 
 
