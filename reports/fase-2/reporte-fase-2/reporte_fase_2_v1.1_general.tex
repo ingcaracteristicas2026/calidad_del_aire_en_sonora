@@ -111,18 +111,18 @@ es casi el doble que en julio--agosto (\num{5.0}~\ugm). Además, las concentraci
 nocturnas y matutinas (\SIrange{7}{8}{\micro\gram\per\cubic\metre} a las 6--7~h)
 superan a las de la tarde (\num{4.2}~\ugm{} a las 14--15~h). La temperatura es la
 variable meteorológica más asociada a las partículas (Spearman
-$\rho = -0.31$), lo que apunta a la inversión térmica invernal y a la menor
+$\rho = -0.29$ con \pmdos{}), lo que apunta a la inversión térmica invernal y a la menor
 dispersión atmosférica nocturna. No se observa una tendencia anual clara: la
 mediana anual de \pmdos{} se mantiene entre \num{5.5} y \num{6.8}~\ugm.
 
-Las concentraciones típicas son bajas, pero el \textbf{\SI{10.8}{\percent} de los
+Las concentraciones típicas son bajas, pero el \textbf{\SI{11.8}{\percent} de los
 días-sensor supera la guía diaria de la OMS para \pmdos{}} (\num{15}~\ugm). Los
 episodios se concentran en invierno y en ciertos nodos
 (\textit{Palma Dorada, Zapata, Mariachi, Ley del Río}, con medianas de
 \num{9}~\ugm{}), frente a \textit{Panteón Yáñez} o \textit{Parque Industrial}
 (\numrange{3}{4}~\ugm). La red es muy desigual en el tiempo: solo cinco nodos
-cubren más del \SI{85}{\percent} del periodo, y la mitad de los sensores
-operó menos de un año. Por eso las comparaciones entre zonas deben hacerse con
+cubren más del \SI{85}{\percent} del periodo, y ocho de los 22 sensores
+tienen menos de un año de datos. Por eso las comparaciones entre zonas deben hacerse con
 discresión.
 
 % ---------------------------------------------------------------------
@@ -267,12 +267,13 @@ y habrá que confirmar con la REMAH si se trata de una saturación del sensor.
 Usamos Spearman porque las variables son asimétricas. \pmdos{} y \pmdiez{} son
 casi redundantes ($\rho=0.97$): dominan las partículas
 finas, típicas de la combustión. La temperatura se relaciona negativamente con
-las partículas ($\rho=-0.31$) y con la humedad ($\rho=-0.42$), y la presión no
-muestra relación ($\rho\approx0$). En el \textbf{PCA} con variables
-estandarizadas, dos componentes explican el \SI{71.0}{\percent} de la varianza.
-\textbf{PC1} (\SI{45.4}{\percent}) es un eje de contaminación (\pmdos{} $0.62$,
-\pmdiez{} $0.62$, temperatura $-0.43$), y \textbf{PC2} (\SI{25.6}{\percent}) uno
-meteorológico (humedad $0.66$, presión $-0.52$). No aparecen grupos sino un
+las partículas ($\rho=-0.29$ con \pmdos{} y $-0.31$ con \pmdiez{}) y con la
+humedad ($\rho=-0.43$), y la presión no muestra relación ($\rho\approx0$). En el
+\textbf{PCA} con variables estandarizadas, dos componentes explican el
+\SI{75.0}{\percent} de la varianza. \textbf{PC1} (\SI{47.0}{\percent}) es un eje
+de contaminación (\pmdos{} $0.58$, \pmdiez{} $0.57$, temperatura $-0.46$), y
+\textbf{PC2} (\SI{28.0}{\percent}) uno meteorológico (humedad $0.55$, presión
+$-0.54$). No aparecen grupos sino un
 gradiente continuo, así que conviene describir los episodios con umbrales y no
 con clústeres.
 
