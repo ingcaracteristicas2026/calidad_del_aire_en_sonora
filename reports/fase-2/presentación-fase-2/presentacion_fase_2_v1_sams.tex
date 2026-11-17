@@ -1,0 +1,266 @@
+% =============================================================================
+% Presentación Fase 2 (versión 1, narrativa del incendio en Sam's). La versión vigente es presentacion_fase_2.tex
+% Template: midcentury-olive (XeLaTeX, compilar dos veces).
+%
+% Requiere, en esta misma carpeta, los archivos del tema:
+%   beamerthememidcenturymodern.sty, tdstyle.tex, figures/logo-trim.png
+% Las figuras del proyecto se leen de reports/figures/ (../../figures/).
+% Se generan con: python -m src.plots
+%
+% Reglas de esta presentación: una idea por diapositiva, texto en tamaño normal
+% del tema (sin \small en el cuerpo), números grandes para los hallazgos y las
+% gráficas a todo lo ancho.
+% =============================================================================
+\documentclass[aspectratio=169]{beamer}
+
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{beamerthememidcenturymodern}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, raster}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usetikzlibrary{positioning, arrows.meta, fit, backgrounds}
+
+\input{tdstyle}
+\oliveTheme
+
+\graphicspath{{../../figures/}{figures/}} % repo: reports/figures (siempre al día); Overleaf: figures/
+
+
+% Separador de sección en español: copia de la plantilla de tdstyle.tex con
+% "Sección" en lugar de "Section" y el subtítulo a \normalsize.
+\setbeamertemplate{section page}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[mcmBg]
+      (current page.south west) rectangle (current page.north east);
+    \fill[mcmPrimary]
+      (current page.south west)
+      rectangle ([xshift=0.45cm]current page.north west);
+    \fill[mcmPrimary!45]
+      ([xshift=0.45cm]current page.south west)
+      rectangle ([xshift=0.60cm]current page.north west);
+    \node[anchor=south west, inner sep=0pt,
+          font=\small\bfseries, text=mcmPrimary!55]
+      at ([xshift=1.1cm, yshift=0.55cm]current page.west)
+      {\MakeUppercase{Sección}\ \insertsectionnumber};
+    \node[anchor=west, text width=0.80\paperwidth,
+          align=flush left, inner sep=0pt]
+      at ([xshift=1.1cm, yshift=-0.55cm]current page.west)
+      {\usebeamerfont{title}\hyphenchar\font=-1\relax
+       \color{mcmPrimary}\insertsection};
+    \ifx\tdsecsub\empty\else
+      \node[anchor=north west, text width=0.72\paperwidth,
+            align=flush left, inner sep=0pt]
+        at ([xshift=1.1cm, yshift=-1.6cm]current page.west)
+        {\usebeamerfont*{normal text}\normalsize\color{mcmBlack!65}\tdsecsub};
+    \fi
+  \end{tikzpicture}%
+}
+
+
+% -----------------------------------------------------------------------------
+% Comandos con argumentos: aquí, nunca dentro de un frame.
+% -----------------------------------------------------------------------------
+% Cifra grande con su leyenda debajo
+\newcommand{\cifra}[2]{%
+  \begin{minipage}[t]{\linewidth}\centering
+    {\fontsize{30}{34}\selectfont\bfseries\color{oliveGreen}#1\par}
+    \vspace{0.35em}
+    {\color{oliveInk}#2\par}
+  \end{minipage}}
+
+% Tarjeta con letra de presentación. Misma forma que \stepcard del tema (regla,
+% título, texto), pero a \large/\normalsize: las del tema van a footnotesize.
+\newcommand{\tarjeta}[2]{%
+  \begin{minipage}[t]{\tdStepW}
+    \raggedright
+    {\color{oliveGreen}\rule{\linewidth}{1.5pt}\par}\vspace{0.5em}
+    {\large\bfseries\color{oliveInk}#1\par}\vspace{0.35em}
+    {\normalsize\color{oliveInk}#2\par}
+  \end{minipage}%
+}
+% Flecha entre tarjetas, alineada con el título grande
+\newcommand{\flecha}{%
+  \unskip\hfill
+  \begin{minipage}[t]{1.6em}%
+    \vspace{1.7em}{\color{oliveGreen}\Large$\rightarrow$}%
+  \end{minipage}%
+  \hfill\ignorespaces
+}
+
+% Pie de fuente bajo una gráfica, al tamaño de la gráfica
+\newcommand{\fuente}[1]{%
+  {\raggedright\fontsize{7}{8.6}\selectfont\color{oliveInk!70}#1\par}}
+
+\title[Calidad del aire en Hermosillo]{%
+  Calidad del aire en Hermosillo:\\las consecuencias con números}
+\subtitle{Fase 2: análisis exploratorio, el caso del incendio en Sam's}
+\author[Sotomayor · Monge · Valenzuela]{%
+  Carlos Iván Sotomayor Samaniego \and Manuel Crisólogo Monge \and
+  Manuel Francisco Valenzuela Maldonado}
+\institute{Ingeniería de Características · Maestría en Ciencia de Datos}
+
+\date{\makebox[2.413cm][l]{\MakeUppercase{\today}}}
+
+% Sin \titlegraphic: el logo del template es un marcador ("YOUR LOGO HERE").
+
+\AtBeginSection[]{%
+  \begin{frame}[plain, noframenumbering]
+    \sectionpage
+  \end{frame}
+}
+
+\begin{document}
+
+% ============================================================================= 1
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% ============================================================================= 2
+\begin{frame}{¿Qué le hace un incendio al aire que respiramos?}
+
+  \acb{Dos incendios en tiendas de Hermosillo}, y una red de 22 sensores
+  midiendo la ciudad cada hora.
+
+  \begin{enumerate}
+    \item ¿Qué tan grave fue horas y días después?
+    \item ¿Hasta dónde llegó?
+    \item ¿Qué patrones comparten los dos casos?
+  \end{enumerate}
+
+  \vfill
+  {\color{oliveInk!75}Sam's: 12-feb-2026, 03:30 h \quad·\quad Waldo's: 01-nov-2025, 15:03 h\par}
+
+\end{frame}
+
+% =============================================================================
+\tdsection{De dónde salen los datos}{%
+  Una red de sensores, cuatro años de lecturas y una limpieza cuidadosa.}
+
+% ============================================================================= 3
+\begin{frame}{De todo Sonora a una red en Hermosillo}
+
+  \begin{stepflow}{3}
+    \tarjeta{Portal de Sonora}{91\,\% de los datos eran de Hermosillo}
+    \flecha
+    \tarjeta{REMAH}{22 sensores fijos, 2022--2026}
+    \flecha
+    \tarjeta{Tabla tidy}{329,461 lecturas horarias}
+  \end{stepflow}
+
+  \vspace{0.9em}
+  \acb{Cada lectura:} PM2.5, PM10, temperatura, humedad, presión y la ubicación
+  del sensor.
+
+\end{frame}
+
+% ============================================================================= 4
+\begin{frame}{Limpiar sin borrar el humo}
+
+  \begin{stepflow}{3}
+    \tarjeta{Imposibles}{$-296$\,°C, humedad de 247\,\%: corregidos}
+    \flecha
+    \tarjeta{Faltantes}{sin ubicación o sin presión: documentados}
+    \flecha
+    \tarjeta{Picos}{conservados: el humo sigue en los datos}
+  \end{stepflow}
+
+  \vspace{0.9em}
+  \acb{Revisión extra:} dos sensores reportaban la misma serie, así que no se
+  usan para ubicar el efecto.
+
+\end{frame}
+
+% ============================================================================= 5
+\begin{frame}{La madrugada de invierno ya es alta}
+
+  \centering
+  \includegraphics[width=\textwidth, height=0.66\textheight, keepaspectratio]%
+    {fig_hallazgo_principal.png}
+
+  \vspace{0.4em}
+  {\raggedright Por eso cada lectura se compara con \acb{lo habitual de ese sensor
+  a esa misma hora}.\par}
+
+\end{frame}
+
+% =============================================================================
+\tdsection{El incendio en Sam's}{%
+  Lo que midió la red antes, durante y después del 12 de febrero.}
+
+% ============================================================================= 6
+\begin{frame}{El efecto llegó al norte, no al poniente}
+
+  \centering
+  \includegraphics[width=\textwidth, height=0.78\textheight, keepaspectratio]%
+    {fig_sams_mapa.png}
+
+  \fuente{Promedio de PM2.5 de 04:00 a 14:00, como \% sobre lo habitual de cada
+  sensor a la misma hora. Datos: REMAH.}
+
+\end{frame}
+
+% ============================================================================= 7
+\begin{frame}{Horas después: el sensor a 400 metros}
+
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \cifra{+279\,\%}{a las 05:00, hora y media después}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \cifra{2×}{la guía diaria de la OMS (31 µg/m³)}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \cifra{17 h}{por encima de 15 µg/m³ en el día}
+    \end{column}
+  \end{columns}
+
+  \vspace{1.2em}
+  {\centering \acb{Ley del Río} registró el pico más alto en 28 días.\par}
+
+\end{frame}
+
+% ============================================================================= 8
+\begin{frame}{¿Y días después? No se puede atribuir}
+
+  \centering
+  \includegraphics[width=\textwidth, height=0.62\textheight, keepaspectratio]%
+    {fig_sams_dias_vecinos.png}
+
+  \vspace{0.3em}
+  {\raggedright El episodio \acb{empezó un día antes} del incendio. Lo único
+  distinto del 12-feb: \ac{el mediodía}.\par}
+
+\end{frame}
+
+% ============================================================================= 9
+\begin{frame}{Waldo's: sin un sensor cerca, la red no vio nada}
+
+  \centering
+  \includegraphics[width=\textwidth, height=0.62\textheight, keepaspectratio]%
+    {fig_comparacion_casos.png}
+
+  \vspace{0.3em}
+  {\raggedright Sensor más cercano a Waldo's: \acb{a 2 km y apagado de día}.\par}
+
+\end{frame}
+
+% ============================================================================= 10
+\begin{frame}{Lo que aprendimos}
+
+  \begin{stepflow}{3}
+    \tarjeta{Distancia}{solo un sensor a menos de 1 km detecta un incendio}
+    \flecha
+    \tarjeta{Comparación}{cada sensor contra sí mismo, no contra los demás}
+    \flecha
+    \tarjeta{Semáforo}{comunica el riesgo, pero no detecta el evento}
+  \end{stepflow}
+
+  \vspace{0.9em}
+  \acb{Siguiente fase:} datos de viento y un tablero para la ciudadanía.
+
+\end{frame}
+
+\end{document}

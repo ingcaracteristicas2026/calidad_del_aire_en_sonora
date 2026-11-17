@@ -1,15 +1,18 @@
 % =============================================================================
-% Presentación Fase 2 · Calidad del aire en Hermosillo: las consecuencias con números
+% Presentación Fases 1 y 2 · Calidad del aire en Hermosillo: de los datos abiertos a cada sensor
+% Unos 20 minutos, 13 diapositivas de contenido. Narrativa de lo general a lo específico:
+%   pregunta y referencia (guía OMS) -> fase 1: obtener y limpiar -> fase 2: la ciudad,
+%   cuándo y con qué, dónde.
+% EDA general de notebooks/2.02-css-EDA.ipynb; limpieza de 1.04; fase 1 de src/dataset.py,
+% src/procesamiento.py y src/calidad.py.
+% La versión anterior (incendio en Sam's) está en presentacion_fase_2_v1_sams.tex.
+%
 % Template: midcentury-olive (XeLaTeX, compilar dos veces).
-%
 % Requiere, en esta misma carpeta, los archivos del tema:
-%   beamerthememidcenturymodern.sty, tdstyle.tex, figures/logo-trim.png
-% Las figuras del proyecto se leen de reports/figures/ (../../figures/).
-% Se generan con: python -m src.plots
-%
-% Reglas de esta presentación: una idea por diapositiva, texto en tamaño normal
-% del tema (sin \small en el cuerpo), números grandes para los hallazgos y las
-% gráficas a todo lo ancho.
+%   beamerthememidcenturymodern.sty, tdstyle.tex y fonts/
+% Las figuras se leen de reports/figures/ (../../figures/) y se generan con:
+%   python -m src.plots
+% Cifras calculadas sobre data/processed/calidad_aire_hmo_tidy.csv (corrida de 1.04 del 2026-11-08).
 % =============================================================================
 \documentclass[aspectratio=169]{beamer}
 
@@ -93,9 +96,14 @@
 \newcommand{\fuente}[1]{%
   {\raggedright\fontsize{7}{8.6}\selectfont\color{oliveInk!70}#1\par}}
 
+% Punto de una lista corta en la columna de texto
+\newcommand{\punto}[1]{%
+  \noindent\hangindent=1.0em\hangafter=1
+  \textcolor{oliveGreen}{\textbullet}\hspace{0.5em}#1\par\vspace{0.6em}}
+
 \title[Calidad del aire en Hermosillo]{%
-  Calidad del aire en Hermosillo:\\las consecuencias con números}
-\subtitle{Fase 2: análisis exploratorio, el caso del incendio en Sam's}
+  Calidad del aire en Hermosillo:\\de los datos abiertos a cada sensor}
+\subtitle{Fases 1 y 2: obtención, limpieza y análisis exploratorio}
 \author[Sotomayor · Monge · Valenzuela]{%
   Carlos Iván Sotomayor Samaniego \and Manuel Crisólogo Monge \and
   Manuel Francisco Valenzuela Maldonado}
@@ -119,147 +127,284 @@
 \end{frame}
 
 % ============================================================================= 2
-\begin{frame}{¿Qué le hace un incendio al aire que respiramos?}
+\begin{frame}{La pregunta y para quién}
 
-  \acb{Dos incendios en tiendas de Hermosillo}, y una red de 22 sensores
-  midiendo la ciudad cada hora.
+  {\large\bfseries\color{oliveInk}¿Cómo ha evolucionado la calidad del aire en
+  Hermosillo a lo largo del tiempo, y qué factores han sido críticos para su
+  desarrollo?\par}
 
-  \begin{enumerate}
-    \item ¿Qué tan grave fue horas y días después?
-    \item ¿Hasta dónde llegó?
-    \item ¿Qué patrones comparten los dos casos?
-  \end{enumerate}
+  \vspace{1.2em}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \acb{Para quién:} la ciudadanía y los tomadores de decisiones, a través
+      de un tablero al final del curso.
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \acb{Qué pedía el problema:} series de tiempo, datos georreferenciados,
+      variables cualitativas y cuantitativas, y al menos dos fuentes.
+    \end{column}
+  \end{columns}
+
+\end{frame}
+
+% ============================================================================= 3
+\begin{frame}{La vara de medir: la guía de la OMS}
+
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \renewcommand{\arraystretch}{1.35}
+      \begin{tabular}{>{\raggedright\arraybackslash}p{2.9cm}cc}
+        \toprule
+        \textbf{Partícula} & \textbf{24 horas} & \textbf{Anual} \\
+        \midrule
+        \textbf{PM2.5} (finas) & \acb{15 µg/m³} & \acb{5 µg/m³} \\
+        \textbf{PM10} (gruesas) & \acb{45 µg/m³} & \acb{15 µg/m³} \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.8em}
+      {\raggedright El valor de 24 horas no debería rebasarse más de 3 o 4 días
+      al año.\par}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \punto{\acb{PM2.5}: partículas de 2.5 micras o menos; llegan hasta los
+        alvéolos. Vienen sobre todo de la combustión.}
+      \punto{\acb{PM10}: hasta 10 micras; polvo, polen. Se quedan en las vías
+        respiratorias altas.}
+    \end{column}
+  \end{columns}
 
   \vfill
-  {\color{oliveInk!75}Sam's: 12-feb-2026, 03:30 h \quad·\quad Waldo's: 01-nov-2025, 15:03 h\par}
+  \fuente{Organización Mundial de la Salud (2021). \textit{WHO global air quality
+  guidelines: particulate matter (PM2.5 and PM10), ozone, nitrogen dioxide, sulfur
+  dioxide and carbon monoxide}. Ginebra: OMS.}
 
 \end{frame}
 
 % =============================================================================
-\tdsection{De dónde salen los datos}{%
-  Una red de sensores, cuatro años de lecturas y una limpieza cuidadosa.}
-
-% ============================================================================= 3
-\begin{frame}{De todo Sonora a una red en Hermosillo}
-
-  \begin{stepflow}{3}
-    \tarjeta{Portal de Sonora}{91\,\% de los datos eran de Hermosillo}
-    \flecha
-    \tarjeta{REMAH}{22 sensores fijos, 2022--2026}
-    \flecha
-    \tarjeta{Tabla tidy}{329,461 lecturas horarias}
-  \end{stepflow}
-
-  \vspace{0.9em}
-  \acb{Cada lectura:} PM2.5, PM10, temperatura, humedad, presión y la ubicación
-  del sensor.
-
-\end{frame}
+\tdsection{Fase 1: de los datos abiertos a una tabla tidy}{%
+  Fuentes, descarga reproducible, reglas de calidad y el cambio de fuente.}
 
 % ============================================================================= 4
-\begin{frame}{Limpiar sin borrar el humo}
+\begin{frame}{Tres fuentes públicas}
 
   \begin{stepflow}{3}
-    \tarjeta{Imposibles}{$-296$\,°C, humedad de 247\,\%: corregidos}
+    \tarjeta{Portal de Sonora}{mediciones de calidad del aire de la PROAES,
+      2024--2025}
     \flecha
-    \tarjeta{Faltantes}{sin ubicación o sin presión: documentados}
+    \tarjeta{¿Cómo vamos?}{encuestas de percepción ciudadana, 2024 y 2025}
     \flecha
-    \tarjeta{Picos}{conservados: el humo sigue en los datos}
+    \tarjeta{INEGI}{actividad económica y vehículos registrados}
   \end{stepflow}
 
-  \vspace{0.9em}
-  \acb{Revisión extra:} dos sensores reportaban la misma serie, así que no se
-  usan para ubicar el efecto.
+  \vspace{1.0em}
+  \acb{Solo Hermosillo:} concentra el \acb{91\,\%} de las mediciones del
+  portal estatal. Las encuestas y el INEGI se integran en la siguiente fase,
+  para explicar los \ac{factores}.
 
 \end{frame}
 
 % ============================================================================= 5
-\begin{frame}{La madrugada de invierno ya es alta}
+\begin{frame}{Descarga reproducible y reglas de calidad}
 
-  \centering
-  \includegraphics[width=\textwidth, height=0.66\textheight, keepaspectratio]%
-    {fig_hallazgo_principal.png}
+  \begin{stepflow}{4}
+    \tarjeta{Descarga}{\code{make download}, vía la API CKAN del portal}
+    \flecha
+    \tarjeta{Registro}{fecha de descarga y huella SHA-256 de cada archivo}
+    \flecha
+    \tarjeta{Tabla tidy}{767,039 lecturas, con su diccionario}
+    \flecha
+    \tarjeta{Calidad}{reglas de rango; las críticas detienen el proceso}
+  \end{stepflow}
 
-  \vspace{0.4em}
-  {\raggedright Por eso cada lectura se compara con \acb{lo habitual de ese sensor
-  a esa misma hora}.\par}
+  \vspace{1.0em}
+  \acb{Lo que encontramos en el crudo:} dos unidades midiendo a la vez, presión
+  en pascales en 2025, caracteres invisibles en las fechas y 4,631 filas de Naco
+  con horas imposibles de recuperar.
 
 \end{frame}
 
-% =============================================================================
-\tdsection{El incendio en Sam's}{%
-  Lo que midió la red antes, durante y después del 12 de febrero.}
-
 % ============================================================================= 6
-\begin{frame}{El efecto llegó al norte, no al poniente}
+\begin{frame}{De recorridos móviles a sensores fijos}
 
-  \centering
-  \includegraphics[width=\textwidth, height=0.78\textheight, keepaspectratio]%
-    {fig_sams_mapa.png}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      {\large\bfseries\color{oliveInk}Fase 1 · PROAES\par}\vspace{0.5em}
+      \punto{Un equipo \acb{móvil}: una lectura por segundo durante cada recorrido.}
+      \punto{Abril 2024 a junio 2025, 11 municipios.}
+      \punto{No hay una serie continua en un mismo lugar.}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      {\large\bfseries\color{oliveGreen}Fase 2 · REMAH\par}\vspace{0.5em}
+      \punto{\acb{22 sensores fijos} de la Red de Monitoreo Ambiental de
+        Hermosillo.}
+      \punto{Una lectura por hora, julio 2022 a agosto 2026.}
+      \punto{\acb{329,461 lecturas}: PM2.5, PM10, temperatura, humedad y presión.}
+    \end{column}
+  \end{columns}
 
-  \fuente{Promedio de PM2.5 de 04:00 a 14:00, como \% sobre lo habitual de cada
-  sensor a la misma hora. Datos: REMAH.}
+  \vspace{0.6em}
+  {\raggedright Para hablar de \ac{evolución en el tiempo} hacía falta una serie
+  continua por lugar: por eso el análisis exploratorio usa la REMAH.\par}
 
 \end{frame}
 
 % ============================================================================= 7
-\begin{frame}{Horas después: el sensor a 400 metros}
+\begin{frame}{Limpiar sin borrar el humo}
 
-  \begin{columns}[T]
-    \begin{column}{0.32\textwidth}
-      \cifra{+279\,\%}{a las 05:00, hora y media después}
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      \cifra{2×}{la guía diaria de la OMS (31 µg/m³)}
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      \cifra{17 h}{por encima de 15 µg/m³ en el día}
-    \end{column}
-  \end{columns}
+  \centering
+  \includegraphics[width=\textwidth, height=0.40\textheight, keepaspectratio]%
+    {fig_boxplots_crudos.png}
 
-  \vspace{1.2em}
-  {\centering \acb{Ley del Río} registró el pico más alto en 28 días.\par}
+  \vspace{0.2em}
+  {\raggedright
+  \punto{\acb{Imposibles} ($-296$\,°C, humedad de 247\,\%, presión de 46,124~hPa):
+    se reemplazan por la mediana del sensor en esa temporada.}
+  \punto{\acb{Isolation Forest} marca el 2\,\% de los registros; la presión
+    faltante (4.8\,\%, cuatro sensores que no la miden) no se imputa.}
+  \punto{\acb{Los picos de partículas se conservan}: son la señal, no el error.}
+  \par}
 
 \end{frame}
 
+% =============================================================================
+\tdsection{Fase 2: la ciudad en conjunto}{%
+  Todas las lecturas de todos los sensores, frente a la guía de la OMS.}
+
 % ============================================================================= 8
-\begin{frame}{¿Y días después? No se puede atribuir}
+\begin{frame}{Por encima de la guía anual, todos los años}
 
-  \centering
-  \includegraphics[width=\textwidth, height=0.62\textheight, keepaspectratio]%
-    {fig_sams_dias_vecinos.png}
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \cifra{1.6--1.9×}{la guía anual de PM2.5: promedio de 7.9 a 9.7~µg/m³
+        (2023--2025)}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \cifra{11.8\,\%}{de los días-sensor rebasan la guía de 24~h de PM2.5
+        (15~µg/m³)}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \cifra{0.07\,\%}{de los días-sensor rebasan la de PM10 (45~µg/m³)}
+    \end{column}
+  \end{columns}
 
-  \vspace{0.3em}
-  {\raggedright El episodio \acb{empezó un día antes} del incendio. Lo único
-  distinto del 12-feb: \ac{el mediodía}.\par}
+  \vspace{1.0em}
+  {\raggedright El problema son las \acb{partículas finas}. Aun así, el
+  \acb{95.7\,\%} de las horas cae en «Buena» del Índice AIRE Y SALUD: la norma
+  mexicana es más permisiva que la OMS.\par}
 
 \end{frame}
 
 % ============================================================================= 9
-\begin{frame}{Waldo's: sin un sensor cerca, la red no vio nada}
+\begin{frame}{Sin tendencia de un año a otro: el invierno se repite}
 
   \centering
-  \includegraphics[width=\textwidth, height=0.62\textheight, keepaspectratio]%
-    {fig_comparacion_casos.png}
+  \includegraphics[width=\textwidth, height=0.66\textheight, keepaspectratio]%
+    {fig_serie_diaria_pm25.png}
 
   \vspace{0.3em}
-  {\raggedright Sensor más cercano a Waldo's: \acb{a 2 km y apagado de día}.\par}
+  {\raggedright La mediana anual se mantiene entre \acb{5.5 y 6.8~µg/m³}; cada
+  invierno, la media de 30 días sube a \acb{14--17~µg/m³}, al nivel de la guía de 24~h.\par}
 
 \end{frame}
 
-% ============================================================================= 10
-\begin{frame}{Lo que aprendimos}
+% =============================================================================
+\tdsection{Fase 2: cuándo y con qué}{%
+  La temporada, la hora del día y las variables que acompañan a las partículas.}
 
-  \begin{stepflow}{3}
-    \tarjeta{Distancia}{solo un sensor a menos de 1 km detecta un incendio}
+% ============================================================================= 10
+\begin{frame}{Noches y madrugadas de invierno}
+
+  \begin{columns}[c]
+    \begin{column}{0.66\textwidth}
+      \includegraphics[width=\linewidth]{fig_hallazgo_principal.png}
+      \fuente{Mediana de PM2.5 por mes y hora local. Datos: REMAH, 2022--2026.}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \cifra{44.9\,\%}{de los días-sensor de diciembre rebasan la guía de 24~h}
+
+      \vspace{1.0em}
+      \cifra{0\,\%}{en agosto}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.6em}
+  {\raggedright Invierno \acb{8.7} frente a verano \acb{5.3}~µg/m³; a las 6~h
+  \acb{8.0} frente a \acb{4.2} a las 14~h.\par}
+
+\end{frame}
+
+% ============================================================================= 11
+\begin{frame}{Más frío, más partículas}
+
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\linewidth]{fig_temperatura_pm25.png}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \punto{Entre 5 y 15~°C, la mediana ronda los \acb{11~µg/m³}; con más de
+        30~°C, los \acb{5}: \ac{menos de la mitad}.}
+      \punto{Spearman: temperatura y PM2.5, $\rho = -0.29$; temperatura y
+        humedad, $-0.43$. La presión no se relaciona. PM2.5 y PM10, $0.97$.}
+      \punto{Apunta a la \acb{inversión térmica}: el aire frío atrapa las
+        partículas cerca del suelo.}
+    \end{column}
+  \end{columns}
+
+\end{frame}
+
+% ============================================================================= 12
+\begin{frame}{Dos ejes resumen las cinco mediciones}
+
+  \begin{columns}[c]
+    \begin{column}{0.52\textwidth}
+      \includegraphics[width=\linewidth]{fig_pca.png}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \punto{El PCA explica el \acb{75\,\%} de la varianza con dos componentes.}
+      \punto{\acb{PC1 (47\,\%)}: contaminación, con PM2.5 y PM10 de un lado y
+        la temperatura del otro.}
+      \punto{\acb{PC2 (28\,\%)}: meteorología, humedad frente a presión.}
+      \punto{No hay grupos, sino un \ac{gradiente continuo}: los episodios se
+        describen mejor con umbrales, como los de la OMS.}
+    \end{column}
+  \end{columns}
+
+\end{frame}
+
+% =============================================================================
+\tdsection{Fase 2: dónde}{%
+  Cada sensor contra la mediana de la ciudad, a la misma hora.}
+
+% ============================================================================= 13
+\begin{frame}{El noroeste respira más partículas}
+
+  \centering
+  \includegraphics[width=\textwidth, height=0.74\textheight, keepaspectratio]%
+    {fig_nodos_mapa.png}
+
+  \fuente{Mediana de la diferencia de cada sensor con la mediana de la ciudad a
+  la misma hora, 2022--2026. Solo sensores comparables (16): los nuevos miden más
+  alto y uno repite la serie de otro.}
+
+\end{frame}
+
+% ============================================================================= 14
+\begin{frame}{De lo general a lo específico}
+
+  \begin{stepflow}{4}
+    \tarjeta{La ciudad}{sobre la guía anual de la OMS todos los años}
     \flecha
-    \tarjeta{Comparación}{cada sensor contra sí mismo, no contra los demás}
+    \tarjeta{Cuándo}{diciembre y enero, de noche y de madrugada}
     \flecha
-    \tarjeta{Semáforo}{comunica el riesgo, pero no detecta el evento}
+    \tarjeta{Con qué}{frío y aire estancado}
+    \flecha
+    \tarjeta{Dónde}{noroeste: Palma Dorada, Dunas y Pueblitos}
   \end{stepflow}
 
-  \vspace{0.9em}
-  \acb{Siguiente fase:} datos de viento y un tablero para la ciudadanía.
+  \vspace{1.0em}
+  \acb{Fase 3:} los factores. Viento, fuentes cercanas (ladrilleras del DENUE),
+  percepción ciudadana (¿Cómo vamos?) y un tablero para la ciudadanía.
 
 \end{frame}
 

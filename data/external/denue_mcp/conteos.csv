@@ -1,0 +1,82 @@
+tabla,codigo_scian,nivel,nombre,personal,total
+sector,11,sector,"Agricultura, cría y explotación de animales, aprovechamiento forestal, pesca y caza",todos,173
+sector,21,sector,Minería,todos,89
+sector,22,sector,"Generación, transmisión, distribución y comercialización de energía eléctrica, suministro de agua y de gas natural por ductos al consumidor final",todos,42
+sector,23,sector,Construcción,todos,630
+sector,31,sector,Industrias manufactureras,todos,2344
+sector,32,sector,Industrias manufactureras,todos,775
+sector,33,sector,Industrias manufactureras,todos,1170
+sector,43,sector,Comercio al por mayor,todos,1922
+sector,46,sector,Comercio al por menor,todos,11759
+sector,48,sector,"Transportes, correos y almacenamiento",todos,434
+sector,49,sector,"Transportes, correos y almacenamiento",todos,101
+sector,51,sector,Información en medios masivos,todos,193
+sector,52,sector,Servicios financieros y de seguros,todos,573
+sector,53,sector,Servicios inmobiliarios y de alquiler de bienes muebles e intangibles,todos,907
+sector,54,sector,"Servicios profesionales, científicos y técnicos",todos,1378
+sector,55,sector,Dirección y administración de grupos empresariales o corporativos,todos,2
+sector,56,sector,"Servicios de apoyo a los negocios y manejo de residuos, y servicios de remediación",todos,396
+sector,61,sector,Servicios educativos,todos,1218
+sector,62,sector,Servicios de salud y de asistencia social,todos,2481
+sector,71,sector,"Servicios de esparcimiento culturales y deportivos, y otros servicios recreativos",todos,439
+sector,72,sector,Servicios de alojamiento temporal y de preparación de alimentos y bebidas,todos,4158
+sector,81,sector,Otros servicios excepto actividades gubernamentales,todos,7255
+sector,93,sector,"Actividades legislativas, gubernamentales, de impartición de justicia y de organismos internacionales y extraterritoriales",todos,621
+subsector_manufactura,311,subsector,Industria alimentaria,todos,1792
+subsector_manufactura,312,subsector,Industria de las bebidas y del tabaco,todos,316
+subsector_manufactura,313,subsector,Fabricación de insumos textiles y acabado de textiles,todos,3
+subsector_manufactura,314,subsector,"Fabricación de productos textiles, excepto prendas de vestir",todos,56
+subsector_manufactura,315,subsector,Fabricación de prendas de vestir,todos,154
+subsector_manufactura,316,subsector,"Curtido y acabado de cuero y piel, y fabricación de productos de cuero, piel y materiales sucedáneos",todos,23
+subsector_manufactura,321,subsector,Industria de la madera,todos,271
+subsector_manufactura,322,subsector,Industria del papel,todos,59
+subsector_manufactura,323,subsector,Impresión e industrias conexas,todos,175
+subsector_manufactura,324,subsector,Fabricación de productos derivados del petróleo y del carbón,todos,7
+subsector_manufactura,325,subsector,Industria química,todos,49
+subsector_manufactura,326,subsector,Industria del plástico y del hule,todos,47
+subsector_manufactura,327,subsector,Fabricación de productos a base de minerales no metálicos,todos,167
+subsector_manufactura,331,subsector,Industrias metálicas básicas,todos,14
+subsector_manufactura,332,subsector,Fabricación de productos metálicos,todos,626
+subsector_manufactura,333,subsector,Fabricación de maquinaria y equipo,todos,59
+subsector_manufactura,334,subsector,"Fabricación de equipo de computación, comunicación, medición y de otros equipos, componentes y accesorios electrónicos",todos,19
+subsector_manufactura,335,subsector,"Fabricación de accesorios, aparatos eléctricos y equipo de generación de energía eléctrica",todos,11
+subsector_manufactura,336,subsector,Fabricación de equipo de transporte,todos,39
+subsector_manufactura,337,subsector,"Fabricación de muebles, colchones y persianas",todos,282
+subsector_manufactura,339,subsector,Otras industrias manufactureras,todos,120
+clase_interes,212321,clase,Minería de arena y grava para la construcción,todos,6
+clase_interes,324120,clase,Fabricación de productos de asfalto,todos,3
+clase_interes,327121,clase,Fabricación de ladrillos no refractarios,todos,56
+clase_interes,327310,clase,Fabricación de cemento y productos a base de cemento en plantas integradas,todos,7
+clase_interes,327320,clase,Fabricación de concreto,todos,10
+clase_interes,327330,clase,Fabricación de tubos y bloques de cemento y concreto,todos,18
+clase_interes,327399,clase,Fabricación de otros productos de cemento y concreto,todos,13
+clase_interes,331411,clase,Fundición y refinación de cobre,todos,0
+clase_interes,331412,clase,Fundición y refinación de metales preciosos,todos,0
+clase_interes,331419,clase,Fundición y refinación de otros metales no ferrosos,todos,0
+clase_interes,331510,clase,Moldeo por fundición de piezas de hierro y acero,todos,2
+clase_interes,331520,clase,Moldeo por fundición de piezas metálicas no ferrosas,todos,3
+clase_interes,468411,clase,Comercio al por menor de gasolina y diésel,todos,167
+clase_interes,484221,clase,Autotransporte local de materiales para la construcción,todos,15
+clase_interes,562,subsector,Manejo de residuos y servicios de remediación,todos,25
+clase_interes,811121,clase,Hojalatería y pintura de automóviles y camiones,todos,344
+manufactura_tamano,31,sector,Industrias manufactureras,0 a 5 personas,2049
+manufactura_tamano,32,sector,Industrias manufactureras,0 a 5 personas,586
+manufactura_tamano,33,sector,Industrias manufactureras,0 a 5 personas,902
+manufactura_tamano,31,sector,Industrias manufactureras,6 a 10 personas,180
+manufactura_tamano,32,sector,Industrias manufactureras,6 a 10 personas,78
+manufactura_tamano,33,sector,Industrias manufactureras,6 a 10 personas,111
+manufactura_tamano,31,sector,Industrias manufactureras,11 a 30 personas,68
+manufactura_tamano,32,sector,Industrias manufactureras,11 a 30 personas,59
+manufactura_tamano,33,sector,Industrias manufactureras,11 a 30 personas,79
+manufactura_tamano,31,sector,Industrias manufactureras,31 a 50 personas,15
+manufactura_tamano,32,sector,Industrias manufactureras,31 a 50 personas,14
+manufactura_tamano,33,sector,Industrias manufactureras,31 a 50 personas,23
+manufactura_tamano,31,sector,Industrias manufactureras,51 a 100 personas,15
+manufactura_tamano,32,sector,Industrias manufactureras,51 a 100 personas,21
+manufactura_tamano,33,sector,Industrias manufactureras,51 a 100 personas,13
+manufactura_tamano,31,sector,Industrias manufactureras,101 a 250 personas,8
+manufactura_tamano,32,sector,Industrias manufactureras,101 a 250 personas,12
+manufactura_tamano,33,sector,Industrias manufactureras,101 a 250 personas,20
+manufactura_tamano,31,sector,Industrias manufactureras,251 y más personas,9
+manufactura_tamano,32,sector,Industrias manufactureras,251 y más personas,5
+manufactura_tamano,33,sector,Industrias manufactureras,251 y más personas,22

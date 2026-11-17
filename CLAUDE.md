@@ -92,14 +92,45 @@ Estructura de entregables de la fase 2 (desde 2026-11-10):
 - `reports/fase-2/reporte-fase-2/`: `reporte_fase_2.tex` (versión actual, narrativa centrada en el incendio
   de Sam's) y `reporte_fase_2_v1_general.tex` (versión anterior, EDA general). Leen las figuras de
   `reports/figures/` (`\graphicspath{{figures/}{../../figures/}}`), así que funcionan en el repo y en Overleaf.
-- `reports/fase-2/presentación-fase-2/`: presentación en LaTeX (Beamer) basada en el reporte. Vacía: el usuario
-  va a compartir un template antes de empezarla.
+- `reports/fase-2/presentación-fase-2/`: presentación en Beamer con el tema midcentury-olive. Se compila con
+  XeLaTeX, dos veces. Archivos:
+  - `presentacion_fase_2.tex` (2026-11-16): **fases 1 y 2 juntas**. La consigna se actualizó: unos 20 minutos y
+    alrededor de 12 diapositivas. Tiene 13 de contenido más 4 separadores, con narrativa de lo general a lo
+    específico:
+    - la pregunta y el público;
+    - la **guía de la OMS 2021** (PM2.5: 15 µg/m³ en 24 h y 5 anual; PM10: 45 y 15);
+    - fase 1: fuentes, descarga y calidad, y el cambio de PROAES a REMAH;
+    - la limpieza;
+    - fase 2: la ciudad (promedio anual de PM2.5 de 1.6 a 1.9 veces la guía en 2023-2025, todos los años), la
+      serie, cuándo, temperatura, PCA y dónde.
+  - `presentacion_fase_2_v1_sams.tex`: la versión anterior, centrada en el incendio de Sam's.
+  - En `figures/` hay copias de las figuras, para usarlas en Overleaf.
+- `src/plots.py` agrega dos figuras para la presentación: `fig_temperatura_pm25` y `fig_nodos_mapa`. Esta
+  última muestra el exceso de cada nodo frente a la mediana de la ciudad a la misma hora, con 16 sensores
+  comparables (Palma Dorada +38 %, Dunas +33 %, Pueblitos +32 %, Parque Industrial −34 %).
+- Las figuras que llegaron con el commit a36898d se habían generado con un tidy anterior (PCA de 45.4 %).
+  El 2026-11-16 se regeneraron con el tidy vigente, que da un PCA de 47.0 + 28.0 % y 11.8 % de días-nodo sobre
+  la guía de la OMS. Las cifras del EDA en `reporte_fase_2_v1_general.tex` y en la sección "Hallazgos clave" de
+  este archivo siguen siendo las anteriores.
 - Figuras de los casos de incendios: `src/casos.py` (mapa estático con teselas de Esri cacheadas en
   `data/interim/tiles`). `src/features.py` calcula el Índice AIRE Y SALUD si el tidy no lo trae.
 
 ### Fase 3: sin empezar
 `references/fase_3.md` está vacío. Lo esperado es integrar INEGI y ¿Cómo vamos? para responder los
 "factores" de la pregunta, y terminar el tablero (`reports/dash.py`).
+
+**DENUE (2026-11-16):** `notebooks/2.04-css-datos-denue.ipynb` usa los datos de `data/external/denue_mcp/`, que se
+obtuvieron con el MCP de INEGI y se versionan porque la libreta no puede repetir las consultas. Las consultas
+están documentadas en el `README.md` de esa carpeta. Se consultó la edición vigente del DENUE (el registro más
+reciente es de 2026-04; no hay versión 2025 separada). La libreta escribe `data/processed/denue_fuentes_hmo.csv`
+y `denue_exposicion_nodos.csv`.
+- **Distribución:** 39,060 establecimientos en total; los industriales son el 12.9 % y el 82.5 % de la
+  manufactura es micro. Hay 56 ladrilleras en dos grupos: noroeste (25) y El Buey, al sur (24).
+- **Relación con PM2.5** (16 nodos con sensor anterior, exceso frente a la mediana de la ciudad a la misma hora):
+  con las ladrilleras, ρ = +0.49 (p = 0.054, no significativa); con cemento y concreto, ρ = −0.62 (negativa). Domina
+  un gradiente noroeste-sureste.
+- **Hipótesis:** las ladrilleras del noroeste explicarían el nivel alto de Palma Dorada, pero faltan datos de
+  viento y de emisiones para confirmarlo.
 
 ## Hallazgos clave del EDA (cifras verificadas)
 

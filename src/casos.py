@@ -15,6 +15,7 @@ from pathlib import Path
 from loguru import logger
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
+import matplotlib.dates as mdates
 from matplotlib.lines import Line2D
 import matplotlib.patheffects as pe
 import numpy as np
@@ -39,13 +40,16 @@ CASOS = {
     "sams": {"nombre": "Sam's", "fecha": "2026-02-12", "hora": "03:30",
              "coord": (29.067461, -110.965210)},
 }
+HORAS_FRANJA = 11  # horas que resume el mapa, desde la primera hora completa tras el incendio
 for _c in CASOS.values():
     _c["fecha"] = pd.Timestamp(_c["fecha"])
     _c["t_incendio"] = pd.Timestamp(f"{_c['fecha']:%Y-%m-%d} {_c['hora']}")
+    # Franja del mapa (ambas horas incluidas). Sam's: 04:00-14:00; Waldo's: 16:00-02:00 del día siguiente
+    _ini = _c["t_incendio"].ceil("h")
+    _c["franja"] = (_ini, _ini + pd.Timedelta(hours=HORAS_FRANJA - 1))
 
 DIAS_BASE = 28
 HORAS_POST = 12
-FRANJA_MAPA = (4, 14)   # horas locales del 12-feb que resume el mapa (después del incendio)
 UMBRAL_DUPLICADO = 99.5  # % de horas idénticas para considerar dos series duplicadas
 RADIOS_KM = (2, 5)
 
@@ -109,10 +113,14 @@ def tabla_nodos(df, caso, duplicados) -> pd.DataFrame:
     t["horas"] = dia.groupby("node")["pm2_5"].count().reindex(t.index, fill_value=0)
     t["pm2_5_max"] = dia.groupby("node")["pm2_5"].max()
     t["pm2_5_prom"] = dia.groupby("node")["pm2_5"].mean()
-    h0, h1 = FRANJA_MAPA
-    exc = exceso_horario(df, caso, caso["fecha"], caso["fecha"] + pd.Timedelta(days=1))
-    t["pct_franja"] = exc[exc["Time"].dt.hour.between(h0, h1)].groupby("node")["pct"].mean()
-    t["duplicado"] = t.index.isin(duplicados) & (t["horas"] > 0)
+    ini, fin = caso["franja"]
+    exc = exceso_horario(df, caso, ini, fin + pd.Timedelta(hours=1))
+    t["pct_franja"] = exc.groupby("node")["pct"].mean()
+    t["horas_franja"] = exc.groupby("node").size().reindex(t.index, fill_value=0)
+    # Solo cuenta como duplicado si la serie gemela también reporta ese día (Deportivo Nacameri, que copia
+    # a La Manga, empieza en dic-2025: el 01-nov-2025 La Manga es válida)
+    activos_dup = t.index.isin(duplicados) & (t["horas"] > 0)
+    t["duplicado"] = activos_dup & (activos_dup.sum() >= 2)
     return t.sort_values("dist_km")
 
 
@@ -172,9 +180,82 @@ def _guardar(fig, nombre, salida):
     logger.info(f"Figura guardada: {nombre}")
 
 
+LINEA_TIEMPO = ("2025-06-01", "2026-05-31")  # periodo de la línea del tiempo (ambos días incluidos)
+MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
+
+
+def fig_linea_tiempo_incendios(df, salida) -> Path:
+    """PM2.5 promedio diario de la ciudad (todos los nodos) con los dos incendios marcados."""
+    _estilo()
+    ini, fin = (pd.Timestamp(f) for f in LINEA_TIEMPO)
+    w = ventana(df, ini, fin + pd.Timedelta(days=1)).set_index("Time")
+    s = w["pm2_5"].resample("D").mean()
+
+    fig, ax = plt.subplots(figsize=(11, 3.8))
+    ax.plot(s.index, s, color=AZUL, lw=1.2, label="PM2.5 promedio diario (todos los nodos)")
+    ax.axhline(15, color=TINTA_2, lw=1, ls=":")
+    ax.text(ini + pd.Timedelta(days=3), 15.3, "Guía diaria OMS (15 µg/m³)", fontsize=8, color=TINTA_2,
+            ha="left", va="bottom")
+    tope = s.max() * 1.22
+    for caso in CASOS.values():
+        ax.axvline(caso["fecha"], color="#b8461b", lw=1.4, ls="--")
+        ax.text(caso["fecha"] + pd.Timedelta(days=2), tope * 0.97,
+                f"Incendio en {caso['nombre']}\n{caso['fecha']:%d-%m-%Y}, {caso['hora']} h",
+                fontsize=8.5, color="#b8461b", va="top", ha="left", fontweight="bold")
+    ax.set_xlim(ini, fin)
+    ax.set_ylim(0, tope)
+    def _mes(v, _):
+        f = mdates.num2date(v)
+        etiqueta = MESES[f.month - 1]
+        return f"{etiqueta}\n{f:%Y}" if f.month in (1, 6) else etiqueta
+
+    ax.xaxis.set_major_locator(mdates.MonthLocator())
+    ax.xaxis.set_major_formatter(plt.FuncFormatter(_mes))
+    ax.grid(axis="x", visible=False)
+    ax.set(xlabel="", ylabel="PM2.5 (µg/m³)",
+           title="PM2.5 promedio diario en Hermosillo, 1-jun-2025 a 31-may-2026")
+    ax.legend(frameon=False, fontsize=8, loc="upper left")
+    nombre_fig = "fig_linea_tiempo_incendios.png"
+    _guardar(fig, nombre_fig, salida)
+    return salida / nombre_fig
+
+
+def _fecha_corta(t):
+    return f"{t.day:02d}-{MESES[t.month - 1]}-{t.year}"
+
+
+def _texto_franja(caso):
+    ini, fin = caso["franja"]
+    if ini.date() == fin.date():
+        return f"Promedio {ini:%H:%M}-{fin:%H:%M} del {_fecha_corta(ini)}"
+    return (f"Promedio del {ini.day:02d}-{MESES[ini.month - 1]} {ini:%H:%M}\n"
+            f"al {_fecha_corta(fin)} {fin:%H:%M}")
+
+
+ETIQUETAS_MAPA = {  # desplazamiento de la etiqueta en puntos (dx, dy) y alineación
+    "sams": {
+        "Ley del Rio": (-13, 4, "right"), "Panteon Yanez": (12, 2, "left"),
+        "Cobach Reforma": (-12, 4, "right"), "UES": (12, 2, "left"), "Mariachi": (12, 2, "left"),
+        "Dunas": (12, 2, "left"), "Palma Dorada": (-12, 8, "right"), "Pueblitos": (12, 2, "left"),
+        "Cobach California": (-12, -4, "right"), "Deportivo Nacameri": (-12, -12, "right"),
+        "La Manga": (-12, 0, "right"),
+    },
+    "waldos": {
+        "Carcamo": (12, 2, "left"), "Cobach Reforma": (-12, 4, "right"), "UES": (12, 2, "left"),
+        "Dunas": (12, 2, "left"), "Palma Dorada": (-12, 8, "right"), "Pueblitos": (12, 2, "left"),
+        "La Manga": (-12, 0, "right"),
+    },
+}
+
+
 def fig_mapa_sams(df, tabla, salida):
-    """Figura principal: mapa apaisado del incendio de Sam's, a todo el ancho de la página."""
-    caso = CASOS["sams"]
+    fig_mapa_caso(df, tabla, "sams", salida)
+
+
+def fig_mapa_caso(df, tabla, clave, salida):
+    """Mapa apaisado de un incendio, a todo el ancho de la página: % sobre lo habitual de cada nodo
+    en las 11 horas posteriores. Mismo encuadre, escala y leyenda para los dos casos."""
+    caso = CASOS[clave]
     urb = tabla[tabla["dist_km"] < 15]
     vmax = 250
     norm = plt.Normalize(0, vmax)
@@ -206,19 +287,16 @@ def fig_mapa_sams(df, tabla, salida):
         radio = fy - ry
         ax.add_patch(plt.Circle((fx, fy), radio, color="#eb6834", alpha=alfa, lw=0, zorder=2))
         ax.add_patch(plt.Circle((fx, fy), radio, fill=False, ls=(0, (5, 3)), lw=1.4, color=TINTA_2, zorder=2))
-        ax.text(fx + radio * 0.71, fy + radio * 0.71, f"{r} km", fontsize=10, fontweight="bold",
-                color=TINTA_2, ha="left", va="top", path_effects=halo, zorder=3)
+        # Rótulo del anillo al sureste; en Waldo's al noreste, el único cuadrante libre de nodos
+        arriba = clave == "waldos"
+        ax.text(fx + radio * 0.71, fy + (-1 if arriba else 1) * radio * 0.71, f"{r} km", fontsize=10,
+                fontweight="bold", color=TINTA_2, ha="left", va="bottom" if arriba else "top",
+                path_effects=halo, zorder=3)
 
-    etiquetas = {  # desplazamiento de la etiqueta en puntos (dx, dy) y alineación
-        "Ley del Rio": (-13, 4, "right"), "Panteon Yanez": (12, 2, "left"),
-        "Cobach Reforma": (-12, 4, "right"), "UES": (12, 2, "left"), "Mariachi": (12, 2, "left"),
-        "Dunas": (12, 2, "left"), "Palma Dorada": (-12, 8, "right"), "Pueblitos": (12, 2, "left"),
-        "Cobach California": (-12, -4, "right"), "Deportivo Nacameri": (-12, -12, "right"),
-        "La Manga": (-12, 0, "right"),
-    }
+    etiquetas = ETIQUETAS_MAPA[clave]
     for nodo, f in urb.iterrows():
         x, y = a_px(f["latitude"], f["longitude"])
-        if f["horas"] == 0:
+        if f["horas_franja"] == 0:
             ax.scatter(x, y, s=34, facecolor="white", edgecolor="#8f8e89", lw=1.2, zorder=3)
             continue
         dx, dy, ha = etiquetas.get(nodo, (12, 2, "left"))
@@ -241,25 +319,25 @@ def fig_mapa_sams(df, tabla, salida):
                     zorder=6)
 
     ax.scatter(fx, fy, marker="*", s=650, color=TINTA, edgecolor="white", lw=1.4, zorder=7)
-    ax.annotate(f"Incendio en Sam's\n12-feb-2026, {caso['hora']} h", (fx, fy), xytext=(-16, 20),
-                textcoords="offset points", fontsize=10.5, fontweight="bold", ha="right", va="bottom",
-                color=TINTA, path_effects=halo, zorder=8)
+    ax.annotate(f"Incendio en {caso['nombre']}\n{_fecha_corta(caso['fecha'])}, {caso['hora']} h", (fx, fy),
+                xytext=(-16, 20), textcoords="offset points", fontsize=10.5, fontweight="bold", ha="right",
+                va="bottom", color=TINTA, path_effects=halo, zorder=8)
 
     # Espacio lateral izquierdo: título y leyenda
-    caja = {"facecolor": "white", "edgecolor": "#d6d5d0", "alpha": 0.93, "pad": 6}
-    ax.text(0.015, 0.975, "PM2.5 tras el incendio\nen Sam's", transform=ax.transAxes, fontsize=12,
+    ax.text(0.015, 0.975, f"PM2.5 tras el incendio\nen {caso['nombre']}", transform=ax.transAxes, fontsize=12,
             fontweight="bold", color=TINTA, va="top", ha="left", path_effects=halo)
-    ax.text(0.015, 0.855, f"Promedio {FRANJA_MAPA[0]:02d}:00-{FRANJA_MAPA[1]:02d}:00 del 12-feb-2026,\n"
-            "como % sobre lo habitual de cada\nnodo a la misma hora",
+    ax.text(0.015, 0.855, f"{_texto_franja(caso)},\ncomo % sobre lo habitual de cada\nnodo a la misma hora",
             transform=ax.transAxes, fontsize=8.5, color=TINTA_2, va="top", ha="left", path_effects=halo)
     marcas = [
         Line2D([], [], marker="o", ls="", ms=11, mfc=NARANJAS(0.75), mec="white", label="Nodo activo"),
         Line2D([], [], marker="o", ls="", ms=11, mfc="#d9d8d3", mec="white", label="Normal o por debajo"),
-        Line2D([], [], marker="o", ls="", ms=6, mfc="white", mec="#8f8e89", label="Sin datos ese día"),
+        Line2D([], [], marker="o", ls="", ms=6, mfc="white", mec="#8f8e89", label="Sin datos en esas horas"),
         Line2D([], [], marker="o", ls="", ms=9, mfc="white", mec=TINTA_2, label="* Serie duplicada\n(no utilizable)"),
         Line2D([], [], marker="*", ls="", ms=15, mfc=TINTA, mec="white", label="Incendio"),
         Line2D([], [], ls=(0, (5, 3)), lw=1.4, color=TINTA_2, label="Anillos de 2 y 5 km"),
     ]
+    if not urb["duplicado"].any():
+        marcas.pop(3)  # sin series duplicadas en este caso: no se anuncia en la leyenda
     ax.legend(handles=marcas, loc="lower left", bbox_to_anchor=(0.008, 0.02), fontsize=8.5, frameon=True,
               framealpha=0.93, edgecolor="#d6d5d0", borderpad=0.8, labelspacing=0.7, handletextpad=0.6)
 
@@ -275,7 +353,7 @@ def fig_mapa_sams(df, tabla, salida):
             color=TINTA_2, ha="right", va="bottom")
     for lado in ax.spines.values():
         lado.set_visible(False)
-    _guardar(fig, "fig_sams_mapa.png", salida)
+    _guardar(fig, f"fig_{clave}_mapa.png", salida)
 
 
 def _heatmap_pct(razon, ax, cbar=True):
@@ -357,13 +435,16 @@ def generar(df: pd.DataFrame, salida: Path) -> None:
     dup = series_duplicadas(df)
     logger.info(f"Series duplicadas: {sorted(dup)}")
     tablas = {k: tabla_nodos(df, c, dup) for k, c in CASOS.items()}
+    for clave, tabla in tablas.items():
+        logger.info(f"{CASOS[clave]['nombre']}, % sobre lo habitual ({_texto_franja(CASOS[clave])}):\n"
+                    + tabla.loc[tabla["horas_franja"] > 0, ["dist_km", "horas_franja", "pct_franja", "duplicado"]]
+                    .round(1).to_string())
+        fig_mapa_caso(df, tabla, clave, salida)
     t = tablas["sams"]
-    logger.info("Sam's, % sobre lo habitual 04-14 h:\n"
-                + t.loc[t["horas"] > 0, ["dist_km", "horas", "pct_franja", "duplicado"]].round(1).to_string())
-    fig_mapa_sams(df, t, salida)
     fig_exceso_sams(df, t, salida)
     fig_dias_vecinos(df, nodo_cercano_activo(t), salida)
     fig_comparacion(df, tablas, salida)
+    fig_linea_tiempo_incendios(df, salida)
 
 
 @app.command()
