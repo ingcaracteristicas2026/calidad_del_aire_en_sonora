@@ -67,21 +67,33 @@ create_environment:
 #################################################################################
 
 
-## Descarga los datos crudos (API de datos.sonora.gob.mx) y genera data/raw/FUENTES.md
+## Extrae el ZIP de REMAH/RUOA y genera los tidy de REMAH, RUOA y DENUE en data/processed/
+.PHONY: data
+data:
+	$(PYTHON_INTERPRETER) -m src.pipeline
+
+
+## Fase 1 (fuente descartada): descarga las mediciones de la PROAES (API de datos.sonora.gob.mx)
 .PHONY: download
 download:
 	$(PYTHON_INTERPRETER) -m src.dataset descargar
 
 
-## Genera los conjuntos tidy en data/processed/ y los reportes de calidad en reports/
+## Fase 1 (fuente descartada): genera los tidy de la PROAES y sus reportes de calidad
 .PHONY: process
 process:
 	$(PYTHON_INTERPRETER) -m src.procesamiento calidad-aire
 
 
-## Descarga y procesa todo
-.PHONY: data
-data: download process
+## Fase 1 (fuente descartada): descarga y procesa la PROAES
+.PHONY: data_proaes
+data_proaes: download process
+
+
+## Genera las figuras del reporte y la presentación en reports/figures/ (requiere los tidy de REMAH)
+.PHONY: figures
+figures:
+	$(PYTHON_INTERPRETER) -m src.plots
 
 
 #################################################################################

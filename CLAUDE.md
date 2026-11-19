@@ -38,6 +38,21 @@ está en `references/Notebook notations.md` (`<fase>.<num>-<iniciales>-<descripc
 de nuevo los crudos (el zip de REMAH lo comparte el equipo) y regenerar el tidy corriendo
 `notebooks/1.04-css-procesamiento-remah.ipynb`.
 
+**Canalización (2026-11-18): `make data` (= `python -m src.pipeline`).**
+- **Qué necesita:** un usuario nuevo solo tiene que poner el ZIP de REMAH **en `data/raw/`**. Por compatibilidad
+  también se acepta en `data/raw/calidad_del_aire/`.
+- **Qué hace:**
+  1. Crea `data/raw/calidad_del_aire/` y `data/raw/inegi/`.
+  2. Extrae el ZIP en `calidad_del_aire/` (si la carpeta extraída ya existe, no lo repite).
+  3. Ejecuta con `nbclient` las libretas 1.04, 1.05 y 1.06, que escriben los cinco tidy.
+
+  Tarda unos 65 s y los resultados son idénticos byte a byte a los de VS Code; se probó en una copia limpia con solo el
+  ZIP. Por omisión no guarda salidas en las libretas; con `--guardar-salidas` sí.
+- **Sin ZIP** (y sin la carpeta ya extraída): avisa que hay que conseguir la fuente y ejecuta solo la 1.06 (DENUE).
+- **Makefile:** la ruta de la PROAES quedó como `make data_proaes`.
+- **requirements.txt:** se pasó de UTF-16 a UTF-8 y se le agregó `nbclient==0.11.0`.
+- **make en Windows:** `winget install ezwinports.make`.
+
 **Tidy de la RUOA (2026-11-18):** `data/processed/ruoa_meteorologia_hmo_tidy.csv`, con 36,389 horas (2022-07-01 a
 2026-09-25). Columnas: `Time, temperature, humidity, wind_speed, wind_speed_max, wind_dir, rain, pressure, radiation,
 origen, n_minutos, season, year_for_season, year_season`. Se lee con `utf-8-sig`. Decisiones:
@@ -132,6 +147,18 @@ Estructura de entregables de la fase 2 (desde 2026-11-10):
 ### Fase 3: sin empezar
 `references/fase_3.md` está vacío. Lo esperado es integrar INEGI y ¿Cómo vamos? para responder los
 "factores" de la pregunta, y terminar el tablero (`reports/dash.py`).
+
+**DENUE automático (2026-11-18):** `notebooks/1.06-css-procesamiento-denue.ipynb` reemplaza al MCP.
+- **Descarga:** baja la descarga masiva de Sonora (`denue_26_csv.zip`, sin token) a `data/raw/inegi/denue/` y
+  registra la edición y el SHA-256 en `metadata.json`. El CSV viene en cp1252.
+- **Salidas:** `data/processed/denue_hmo_tidy.csv` (39,059 establecimientos), `denue_fuentes_hmo.csv` (mismo formato
+  que la versión del MCP, 122 fuentes con las **56 ladrilleras completas**) y `denue_conteos_hmo.csv`.
+- **Validación contra el MCP:** 80 de 81 conteos iguales; solo el sector 56 difiere por 1. Los 117 establecimientos
+  del MCP están en la descarga masiva.
+- **Calidad:** se normalizaron 5 fechas con formato `2013 07`. Un registro está geocodificado en Ciudad Juárez y
+  queda marcado con `coord_valida = False`.
+- **Pendiente:** la 2.04 todavía lee `data/external/denue_mcp/` y sobrescribe `denue_fuentes_hmo.csv` con la versión
+  del MCP.
 
 **DENUE (2026-11-16):** `notebooks/2.04-css-datos-denue.ipynb` usa los datos de `data/external/denue_mcp/`, que se
 obtuvieron con el MCP de INEGI y se versionan porque la libreta no puede repetir las consultas. Las consultas
