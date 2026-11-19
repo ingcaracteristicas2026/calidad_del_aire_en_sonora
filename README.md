@@ -115,43 +115,45 @@ data/raw/
         └── metadata.json                    # edición, fecha de descarga y SHA-256
 ```
 
-**Si no tienes el ZIP,** `make data` te avisa que necesitas conseguir esa fuente y ejecuta solo la parte del INEGI
-(DENUE), que se descarga de internet. Cuando consigas el ZIP, cópialo en `data/raw/` y vuelve a ejecutar `make data`.
+**Si no tienes el ZIP,** `make data` genera de todos modos la parte del INEGI (DENUE), que se descarga de internet, y
+te avisa que necesitas conseguir esa fuente. Cuando consigas el ZIP, cópialo en `data/raw/` y vuelve a ejecutar `make data`.
 
 ### 3. Generar los conjuntos tidy: `make data`
 
 ```bash
 make data                         # = python -m src.pipeline
+make data FORZAR=1                # = python -m src.pipeline --forzar  (regenera aunque ya existan)
 ```
 
-`make data` ejecuta [`src/pipeline.py`](src/pipeline.py), que:
+`make data` ejecuta [`src/pipeline.py`](src/pipeline.py) en **dos fases**. Si los tidy de una fase **ya existen, avisa y
+pasa a la siguiente** sin reprocesar; con `FORZAR=1` los regenera (por ejemplo, después de modificar una libreta).
 
-1. **Prepara `data/raw/`:** crea `calidad_del_aire/` e `inegi/`, extrae el ZIP en `calidad_del_aire/` (si la carpeta
-   `REMAH calidad del aire dataset/` ya existe, no lo vuelve a extraer) y comprueba que estén los archivos necesarios.
-   Si no hay ZIP, avisa y sigue solo con el DENUE.
-2. **Ejecuta las libretas de procesamiento en orden.** Las libretas son la única fuente del procesamiento; el script
-   solo las corre, sin abrirlas:
+| Fase | Qué revisa primero | Qué hace | Salida en `data/processed/` |
+|---|---|---|---|
+| **1. INEGI (DENUE)** | ¿ya existen sus tidy? | Descarga el DENUE en `data/raw/inegi/denue/` (si no está) y ejecuta `1.06-css-procesamiento-denue.ipynb` | `denue_hmo_tidy.csv`, `denue_fuentes_hmo.csv`, `denue_conteos_hmo.csv` |
+| **2. REMAH y RUOA** | ¿ya existen sus tidy? ¿está el ZIP en `data/raw/`? | Extrae el ZIP en `data/raw/calidad_del_aire/` (si no está extraído) y ejecuta `1.04-css-procesamiento-remah.ipynb` y `1.05-css-procesamiento-ruoa.ipynb` | `calidad_aire_hmo_tidy.csv` (con el Índice AIRE Y SALUD), `ruoa_meteorologia_hmo_tidy.csv` |
 
-   | Orden | Libreta | Salida en `data/processed/` |
-   |---|---|---|
-   | 1 | `1.04-css-procesamiento-remah.ipynb` | `calidad_aire_hmo_tidy.csv` (incluye el Índice AIRE Y SALUD) |
-   | 2 | `1.05-css-procesamiento-ruoa.ipynb` | `ruoa_meteorologia_hmo_tidy.csv` |
-   | 3 | `1.06-css-procesamiento-denue.ipynb` | `denue_hmo_tidy.csv`, `denue_fuentes_hmo.csv`, `denue_conteos_hmo.csv` (descarga el DENUE del INEGI) |
+- **Sin el ZIP**, la fase 2 avisa que hay que conseguir esa fuente y se salta; la fase 1 se ejecuta igual.
+- **Después de cada libreta** se escribe el diccionario de datos de cada tidy en `references/diccionarios/` (ver
+  [Diccionarios de datos](#diccionarios-de-datos)). Si una fase se salta pero le falta algún diccionario, también lo
+  escribe. Al final regenera el índice `references/README.md`.
+- **Al terminar** muestra un resumen por fase (`generada`, `ya existía` o `falta la fuente`) con las filas de cada tidy.
+- Las libretas son la única fuente del procesamiento: el script solo las corre, sin abrirlas.
 
-3. **Comprueba las salidas** y muestra cuántas filas tiene cada tidy.
-
-Tarda alrededor de un minuto. Al terminar debe verse algo así:
+La primera vez tarda alrededor de un minuto. El resumen se ve así:
 
 ```
-calidad_aire_hmo_tidy.csv            329,461 filas
-ruoa_meteorologia_hmo_tidy.csv        36,389 filas
-denue_hmo_tidy.csv                    39,059 filas
-denue_fuentes_hmo.csv                    122 filas
-denue_conteos_hmo.csv                     81 filas
+INEGI (DENUE): generada
+    denue_hmo_tidy.csv                    39,059 filas
+    denue_fuentes_hmo.csv                    122 filas
+    denue_conteos_hmo.csv                     81 filas
+REMAH y RUOA: generada
+    calidad_aire_hmo_tidy.csv            329,461 filas
+    ruoa_meteorologia_hmo_tidy.csv        36,389 filas
 Listo.
 ```
 
-Opciones (sin `make`, directo con Python):
+Otras opciones (directo con Python):
 
 ```bash
 python -m src.pipeline --guardar-salidas      # además guarda las salidas (tablas y gráficas) dentro de cada libreta
@@ -159,7 +161,8 @@ python -m src.pipeline --forzar-extraccion    # vuelve a extraer el ZIP aunque l
 ```
 
 > El aviso `Kernel is running over TCP without encryption` es normal: el kernel de Jupyter corre en tu propia
-> máquina. Si `make` no está instalado, `python -m src.pipeline` hace exactamente lo mismo.
+> máquina. Si `make` no está instalado, `python -m src.pipeline` hace exactamente lo mismo
+> (`python -m src.pipeline --forzar` equivale a `make data FORZAR=1`).
 
 ### 4. Análisis exploratorio
 
@@ -219,7 +222,19 @@ Todos se leen con `encoding="utf-8-sig"`. En los dos tidy horarios, `Time` es la
 | `denue_fuentes_hmo.csv` | una fuente fija con potencial de emitir partículas | 122 |
 | `denue_conteos_hmo.csv` | un conteo por giro o tamaño | 81 |
 
-Los diccionarios de datos están al final de cada libreta de procesamiento y en [`references/`](references/README.md).
+### Diccionarios de datos
+
+`make data` escribe un diccionario por cada tidy en [`references/diccionarios/`](references/README.md), justo después
+de generarlo. Cada uno incluye:
+
+- **Trazabilidad:** libreta que lo genera, fuente, unidad de observación, llave (y si tiene duplicados), filas,
+  periodo y la **huella SHA-256 del CSV**, que identifica exactamente a qué versión del tidy corresponde.
+- **Columnas:** tipo, unidad, descripción, % de faltantes y valores observados (rango o categorías más frecuentes).
+- **Notas de procesamiento:** decisiones de limpieza y reglas de calidad.
+
+Las descripciones viven en `CONJUNTOS`, dentro de [`src/diccionarios.py`](src/diccionarios.py); lo demás se calcula
+de los datos. Si una libreta agrega una columna que no está documentada, el diccionario la marca como "sin
+descripción". Para regenerarlos sin volver a procesar: `make diccionarios`.
 Las consultas del DENUE que se hicieron con el MCP de INEGI (antes de automatizarlo) están en
 [`data/external/denue_mcp/`](data/external/denue_mcp/README.md).
 
@@ -234,13 +249,14 @@ Las consultas del DENUE que se hicieron con el MCP de INEGI (antes de automatiza
 │   ├── processed/      # conjuntos tidy (no se versionan)
 │   └── external/       # datos de terceros que no se pueden regenerar (consultas del MCP)
 ├── notebooks/          # <fase>.<num>-<iniciales>-<descripcion>.ipynb
-├── references/         # consignas del curso, diccionarios y notas
+├── references/         # consignas del curso y diccionarios de datos (references/diccionarios/, generados)
 ├── reports/
 │   ├── figures/        # figuras generadas por src/plots.py y src/casos.py
 │   ├── fase-2/         # reporte y presentación en LaTeX
 │   └── dash.py         # tablero en Streamlit
 └── src/
     ├── pipeline.py     # make data: extrae el ZIP y ejecuta las libretas 1.04, 1.05 y 1.06
+    ├── diccionarios.py # diccionarios de datos de cada tidy (references/diccionarios/)
     ├── plots.py        # figuras del EDA, del reporte y de la presentación
     ├── casos.py        # figuras de los casos de estudio de incendios
     ├── features.py     # Índice AIRE Y SALUD (NOM-172-SEMARNAT-2019)
@@ -262,6 +278,7 @@ Las consultas del DENUE que se hicieron con el MCP de INEGI (antes de automatiza
   anularon en el tidy. De oct a dic de 2025 no hay ráfaga ni radiación.
 - **Fase 1 (PROAES, descartada).** `make data_proaes` (o `make download` y `make process`) baja las mediciones móviles por la API CKAN y genera
   `data/raw/FUENTES.md`; `make process` produce `calidad_aire.csv` y `recorridos.csv`. Los problemas del crudo (hora
-  local, BOM en las fechas, presión en Pa, dos unidades simultáneas y el tramo corrupto de Naco) están en el
-  [diccionario de calidad del aire](references/calidad_del_aire/diccionario_calidad_aire.md).
+  local, BOM en las fechas, presión en Pa, dos unidades simultáneas y el tramo corrupto de Naco) se documentaron en
+  `references/calidad_del_aire/diccionario_calidad_aire.md`, que se retiró del repositorio (sigue en el historial
+  de git).
 - **`make help`** lista todos los objetivos del `Makefile`.

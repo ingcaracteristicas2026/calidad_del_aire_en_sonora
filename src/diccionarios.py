@@ -1,0 +1,397 @@
+"""Diccionarios de datos de los conjuntos tidy, generados a partir de los propios archivos.
+
+    python -m src.diccionarios                 # regenera todos los diccionarios de los tidy que existan
+    python -m src.diccionarios denue_hmo_tidy  # solo uno
+
+``make data`` (``src/pipeline.py``) lo llama después de cada libreta de procesamiento.
+
+Cada diccionario (``references/diccionarios/<tidy>.md``) combina:
+
+- **lo que no se puede inferir de los datos** (escrito aquí, en ``CONJUNTOS``): descripción y unidad de cada columna,
+  fuente, libreta que lo genera, unidad de observación y decisiones de procesamiento;
+- **lo que se calcula del archivo**: número de filas, periodo, tipo, % de faltantes, rango o categorías de cada
+  columna y la huella SHA-256 del CSV. La huella dice exactamente a qué versión del tidy corresponde el diccionario.
+
+También regenera el índice ``references/README.md``. Si un tidy tiene una columna que no está documentada aquí, el
+diccionario la marca como "sin descripción" para que no pase desapercibida.
+"""
+
+from datetime import datetime
+import hashlib
+from pathlib import Path
+
+from loguru import logger
+import pandas as pd
+import typer
+
+from src.config import PROCESSED_DATA_DIR, PROJ_ROOT
+
+app = typer.Typer()
+
+REFERENCES_DIR = PROJ_ROOT / "references"
+DICCIONARIOS_DIR = REFERENCES_DIR / "diccionarios"
+
+# --------------------------------------------------------------------------------------------------------------------
+# Metadatos escritos a mano: (columna, unidad, descripción)
+# --------------------------------------------------------------------------------------------------------------------
+TEMPORADA = [
+    ("season", "—", "Temporada: `01-Winter` (dic-feb), `02-Spring` (mar-may), `03-Summer` (jun-ago), `04-Fall` (sep-nov). "
+                    "Mismos códigos en los tidy de REMAH y RUOA"),
+    ("year_for_season", "año", "Año de la temporada; diciembre cuenta para el invierno del año siguiente"),
+    ("year_season", "—", "Año y temporada juntos (p. ej. `2026-01-Winter`), útil para agrupar"),
+]
+
+CONJUNTOS = {
+    "calidad_aire_hmo_tidy": {
+        "titulo": "Calidad del aire de la REMAH (horaria por sensor)",
+        "libreta": "notebooks/1.04-css-procesamiento-remah.ipynb",
+        "fuente": "Red de Monitoreo Ambiental de Hermosillo (REMAH). Crudo: "
+                  "`data/raw/calidad_del_aire/REMAH calidad del aire dataset/remah_2022_2026_clean.csv` y el catálogo "
+                  "`geo_nodes_all.csv` (vienen en el ZIP de REMAH).",
+        "unidad": "Una lectura horaria de un sensor (`node`) de la REMAH.",
+        "llave": ["Time", "node"],
+        "tiempo": "Time",
+        "notas": [
+            "`Time` es la hora local (UTC−7) de **inicio** del intervalo: `14:00` resume de 14:00 a 14:59.",
+            "Se completaron las coordenadas faltantes con el catálogo de sensores y se eliminaron los nodos sin "
+            "referencia (CIF Altares y San Pedro).",
+            "La presión menor o igual a 0 se marcó en `pressure_invalida` y se dejó como faltante; los sensores nuevos "
+            "no miden presión y no se imputó.",
+            "Los valores físicamente imposibles y los atípicos de temperatura y presión se reemplazaron por la mediana "
+            "del sensor en esa temporada. Los picos de partículas **se conservaron**.",
+            "Los sensores instalados desde dic-2025 (Ley del Río, Mariachi, Panteón Yáñez (R), Zapata) reportan enteros "
+            "y miden más alto que los anteriores. Deportivo Nacameri repite la serie de La Manga desde dic-2025.",
+            "El Índice AIRE Y SALUD sigue la NOM-172-SEMARNAT-2019 "
+            "(<https://dof.gob.mx/normasOficiales/8009/semarnat11_C/semarnat11_C.html>): promedio móvil ponderado de "
+            "12 h, mínimo 2 de las 3 horas más recientes, cortes de las Tablas 4 (PM10) y 5 (PM2.5).",
+        ],
+        "columnas": [
+            ("Time", "hora local", "Inicio de la hora de la lectura"),
+            ("node", "—", "Nombre del sensor (nodo) de la REMAH"),
+            ("latitude", "grados", "Latitud del sensor (WGS84)"),
+            ("longitude", "grados", "Longitud del sensor (WGS84)"),
+            ("temperature", "°C", "Temperatura del aire, promedio horario"),
+            ("humidity", "%", "Humedad relativa, promedio horario"),
+            ("pressure", "hPa", "Presión atmosférica, promedio horario"),
+            ("pm2_5", "µg/m³", "Partículas finas (diámetro ≤ 2.5 µm), promedio horario"),
+            ("pm10", "µg/m³", "Partículas (diámetro ≤ 10 µm), promedio horario"),
+            *TEMPORADA,
+            ("pressure_invalida", "—", "`True` si la presión cruda era ≤ 0 (lectura inválida del sensor)"),
+            ("nowcast_pm2_5", "µg/m³", "PM2.5: promedio móvil ponderado de 12 h de la NOM-172 (sin redondear)"),
+            ("nowcast_pm10", "µg/m³", "PM10: promedio móvil ponderado de 12 h de la NOM-172 (sin redondear)"),
+            ("ias_nivel", "—", "Índice AIRE Y SALUD: 0 Buena, 1 Aceptable, 2 Mala, 3 Muy mala, 4 Extremadamente mala"),
+            ("ias_categoria", "—", "Nombre de la categoría del Índice AIRE Y SALUD"),
+            ("ias_riesgo", "—", "Nivel de riesgo para la salud asociado a la categoría"),
+            ("ias_contaminante", "—", "Partícula que define el índice en esa hora (`pm2_5` si empatan)"),
+        ],
+    },
+    "ruoa_meteorologia_hmo_tidy": {
+        "titulo": "Meteorología de la RUOA, estación Hermosillo «erno» (horaria)",
+        "libreta": "notebooks/1.05-css-procesamiento-ruoa.ipynb",
+        "fuente": "Red Universitaria de Observatorios Atmosféricos (RUOA, UNAM), estación Hermosillo «erno» "
+                  "(29.0814 N, 110.9706 W, 154 m s. n. m.). Crudo: `ruoa_complete_seasons_2022-2025.csv` y "
+                  "`RUOA Meteorología 2026/RUOA_erno_2026_MM.csv` (vienen en el ZIP de REMAH).",
+        "unidad": "Una hora de la estación RUOA.",
+        "llave": ["Time"],
+        "tiempo": "Time",
+        "notas": [
+            "`Time` es la hora local (UTC−7) de **inicio** del intervalo, igual que en el tidy de REMAH: los dos se "
+            "unen directamente por `Time`. La parte horaria cruda viene etiquetada al final de la hora y se recorrió "
+            "−1 h.",
+            "El crudo es horario hasta 2025-09 y por minuto desde 2025-10. Los minutos se agregan a horas: promedio "
+            "(temperatura, humedad, presión, radiación, viento), máximo (ráfaga), suma (lluvia) y promedio vectorial "
+            "ponderado por la velocidad (dirección). Una hora requiere al menos 45 minutos válidos.",
+            "La temperatura y la humedad se anularon en los días de falla del sensor, detectados porque se apartaban "
+            "más de 5 °C o 25 puntos de la mediana de REMAH (periodos largos: 2023-11-04 a 2024-01-17 y "
+            "2024-09-10 a 2024-10-07).",
+            "Humedad mayor que 100 % acotada a 100; radiación fuera de −20 a 1,500 W/m² anulada.",
+            "De octubre a diciembre de 2025 el crudo no trae ráfaga ni radiación.",
+        ],
+        "columnas": [
+            ("Time", "hora local", "Inicio de la hora"),
+            ("temperature", "°C", "Temperatura del aire, promedio horario"),
+            ("humidity", "%", "Humedad relativa, promedio horario"),
+            ("wind_speed", "m/s", "Velocidad del viento, promedio horario"),
+            ("wind_speed_max", "m/s", "Ráfaga máxima de la hora"),
+            ("wind_dir", "grados", "Dirección de donde viene el viento (0 = norte, 90 = este), promedio vectorial"),
+            ("rain", "mm", "Lluvia acumulada en la hora"),
+            ("pressure", "hPa", "Presión atmosférica, promedio horario"),
+            ("radiation", "W/m²", "Radiación solar, promedio horario"),
+            ("origen", "—", "`horario` (dato horario original) o `minuto` (calculado a partir de minutos)"),
+            ("n_minutos", "minutos", "Minutos registrados en la hora (solo cuando `origen = minuto`)"),
+            *TEMPORADA,
+        ],
+    },
+    "denue_hmo_tidy": {
+        "titulo": "Establecimientos del DENUE en Hermosillo",
+        "libreta": "notebooks/1.06-css-procesamiento-denue.ipynb",
+        "fuente": "INEGI, Directorio Estadístico Nacional de Unidades Económicas (DENUE), descarga masiva de Sonora "
+                  "(<https://www.inegi.org.mx/contenidos/masiva/denue/denue_26_csv.zip>). La edición, la fecha de "
+                  "descarga y la huella del ZIP están en `data/raw/inegi/denue/metadata.json`.",
+        "unidad": "Un establecimiento (unidad económica) del municipio de Hermosillo (entidad 26, municipio 030).",
+        "llave": ["id"],
+        "tiempo": None,
+        "codigos": ["id", "clee", "codigo_scian", "subsector", "codigo_postal", "ageb", "manzana"],
+        "notas": [
+            "Se descartaron teléfono, correo y sitio web, que no hacen falta para el análisis.",
+            "Se normalizaron fechas con formato `2013 07` a `2013-07` y se recortaron espacios de relleno.",
+            "`coord_valida` marca los registros con coordenadas fuera del recuadro aproximado del municipio "
+            "(latitud 27.9 a 30.0, longitud −112.8 a −110.3); se conservan, no se borran.",
+            "`fecha_alta` es cuándo el INEGI incorporó el registro al directorio, no la fecha de apertura del negocio.",
+        ],
+        "columnas": [
+            ("id", "—", "Identificador del establecimiento en el DENUE"),
+            ("clee", "—", "Clave Estadística Empresarial del INEGI"),
+            ("nombre", "—", "Nombre del establecimiento"),
+            ("razon_social", "—", "Razón social"),
+            ("codigo_scian", "—", "Clase de actividad, SCIAN 2023 (6 dígitos)"),
+            ("actividad", "—", "Nombre de la clase de actividad"),
+            ("sector", "—", "Sector SCIAN (2 dígitos; 31-33 y 48-49 agrupados)"),
+            ("subsector", "—", "Subsector SCIAN (3 dígitos)"),
+            ("personal", "—", "Rango de personal ocupado"),
+            ("estrato", "—", "Orden del rango de personal: 1 = 0 a 5 personas … 7 = 251 y más"),
+            ("tipo_unidad", "—", "Fijo o semifijo"),
+            ("colonia", "—", "Nombre del asentamiento (colonia)"),
+            ("codigo_postal", "—", "Código postal"),
+            ("localidad", "—", "Localidad del municipio"),
+            ("ageb", "—", "Área geoestadística básica"),
+            ("manzana", "—", "Manzana dentro del AGEB"),
+            ("latitud", "grados", "Latitud (WGS84)"),
+            ("longitud", "grados", "Longitud (WGS84)"),
+            ("fecha_alta", "AAAA-MM", "Mes en que el INEGI incorporó el registro al directorio"),
+            ("anio_alta", "año", "Año de `fecha_alta`"),
+            ("coord_valida", "—", "`False` si las coordenadas caen fuera del municipio"),
+        ],
+    },
+    "denue_fuentes_hmo": {
+        "titulo": "Fuentes fijas con potencial de emitir partículas (DENUE)",
+        "libreta": "notebooks/1.06-css-procesamiento-denue.ipynb",
+        "fuente": "Subconjunto de `denue_hmo_tidy.csv` (INEGI, DENUE).",
+        "unidad": "Un establecimiento de un giro con potencial de emitir partículas.",
+        "llave": ["id"],
+        "tiempo": None,
+        "codigos": ["id", "codigo_scian"],
+        "notas": [
+            "Giros: ladrilleras (327121), cemento (327310), concreto (327320), arena y grava (212321), asfalto "
+            "(324120), fundición (3315) y manufactura de 251 o más personas (sectores 31-33).",
+            "Un establecimiento que cae en dos consultas se asigna a su giro (no a `manufactura_251`).",
+            "Estar en esta lista no significa que el establecimiento contamine: es un criterio para ubicar fuentes "
+            "posibles. El DENUE no registra emisiones.",
+            "Mismo formato que la versión obtenida con el MCP de INEGI (`data/external/denue_mcp/`), que usa `2.04`.",
+        ],
+        "columnas": [
+            ("consulta", "—", "Giro con el que se seleccionó el establecimiento"),
+            ("id", "—", "Identificador del establecimiento en el DENUE"),
+            ("nombre", "—", "Nombre del establecimiento"),
+            ("razon_social", "—", "Razón social"),
+            ("codigo_scian", "—", "Clase de actividad, SCIAN 2023 (6 dígitos)"),
+            ("actividad", "—", "Nombre de la clase de actividad"),
+            ("personal", "—", "Rango de personal ocupado"),
+            ("colonia", "—", "Nombre del asentamiento (colonia)"),
+            ("latitud", "grados", "Latitud (WGS84)"),
+            ("longitud", "grados", "Longitud (WGS84)"),
+            ("fecha_alta", "AAAA-MM", "Mes en que el INEGI incorporó el registro al directorio"),
+            ("grupo", "—", "Tipo de fuente para el análisis espacial"),
+            ("anio_alta", "año", "Año de `fecha_alta`"),
+        ],
+    },
+    "denue_conteos_hmo": {
+        "titulo": "Conteos de establecimientos del DENUE en Hermosillo",
+        "libreta": "notebooks/1.06-css-procesamiento-denue.ipynb",
+        "fuente": "Calculado a partir de `denue_hmo_tidy.csv` (INEGI, DENUE).",
+        "unidad": "Un conteo de establecimientos para un código SCIAN (y, en `manufactura_tamano`, un rango de personal).",
+        "llave": ["tabla", "codigo_scian", "personal"],
+        "tiempo": None,
+        "codigos": ["codigo_scian"],
+        "notas": [
+            "Reproduce las consultas que se hicieron con el MCP de INEGI (`data/external/denue_mcp/conteos.csv`); la "
+            "libreta `1.06` compara ambos conteos uno a uno.",
+            "Los totales por código suman todos los establecimientos cuyo código SCIAN empieza con ese prefijo.",
+        ],
+        "columnas": [
+            ("tabla", "—", "`sector`, `subsector_manufactura`, `clase_interes` o `manufactura_tamano`"),
+            ("codigo_scian", "—", "Código SCIAN (2, 3 o 6 dígitos)"),
+            ("nivel", "—", "Nivel del código: sector, subsector o clase"),
+            ("nombre", "—", "Nombre del código SCIAN"),
+            ("personal", "—", "Rango de personal ocupado, o `todos`"),
+            ("total", "establecimientos", "Número de establecimientos"),
+        ],
+    },
+}
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# Perfil calculado del archivo
+# --------------------------------------------------------------------------------------------------------------------
+def _sha256(ruta: Path) -> str:
+    h = hashlib.sha256()
+    with open(ruta, "rb") as f:
+        for bloque in iter(lambda: f.read(1 << 20), b""):
+            h.update(bloque)
+    return h.hexdigest()
+
+
+def _fmt(v) -> str:
+    """Número legible: separador de miles solo desde 10,000 (así los años quedan como 2024, no 2,024)."""
+    if pd.isna(v):
+        return ""
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        sep = "," if abs(v) >= 10_000 else ""
+        if float(v).is_integer():
+            return f"{int(v):{sep}d}"
+        return f"{v:{sep}.2f}".rstrip("0").rstrip(".")
+    return str(v)
+
+
+def _tipo(s: pd.Series) -> str:
+    if pd.api.types.is_bool_dtype(s) or set(s.dropna().astype(str).unique()) <= {"True", "False"}:
+        return "booleano"
+    if pd.api.types.is_datetime64_any_dtype(s):
+        return "fecha-hora"
+    if pd.api.types.is_integer_dtype(s):
+        return "entero"
+    if pd.api.types.is_float_dtype(s):
+        return "entero" if s.dropna().eq(s.dropna().round()).all() and s.notna().any() else "decimal"
+    return "texto"
+
+
+def _valores(s: pd.Series, tipo: str) -> str:
+    v = s.dropna()
+    if v.empty:
+        return "sin datos"
+    if tipo in ("decimal", "entero") or tipo == "fecha-hora":
+        return f"{_fmt(v.min())} a {_fmt(v.max())} (mediana {_fmt(v.median())})" if tipo != "fecha-hora" \
+            else f"{v.min():%Y-%m-%d %H:%M} a {v.max():%Y-%m-%d %H:%M}"
+    unicos = v.astype(str).value_counts()
+    if len(unicos) <= 8:
+        return ", ".join(f"`{k}` ({n:,})" for k, n in unicos.items())
+    ejemplos = ", ".join(f"`{k}`" for k in unicos.index[:3])
+    return f"{len(unicos):,} valores distintos; los más frecuentes: {ejemplos}"
+
+
+def generar_diccionario(nombre: str) -> Path:
+    """Escribe references/diccionarios/<nombre>.md a partir de data/processed/<nombre>.csv."""
+    meta = CONJUNTOS[nombre]
+    ruta_csv = PROCESSED_DATA_DIR / f"{nombre}.csv"
+    if not ruta_csv.exists():
+        raise FileNotFoundError(f"No existe {ruta_csv}; ejecuta primero {meta['libreta']}.")
+    tiempo = [meta["tiempo"]] if meta["tiempo"] else []
+    codigos = meta.get("codigos", [])  # identificadores y claves: se leen como texto (conservan ceros a la izquierda)
+    df = pd.read_csv(ruta_csv, encoding="utf-8-sig", parse_dates=tiempo, low_memory=False,
+                     dtype={c: str for c in codigos})
+
+    documentadas = {c: (u, d) for c, u, d in meta["columnas"]}
+    sin_doc = [c for c in df.columns if c not in documentadas]
+    faltan_en_csv = [c for c in documentadas if c not in df.columns]
+    duplicados = int(df.duplicated(subset=meta["llave"]).sum())
+
+    filas = [
+        f"# Diccionario de datos: `{nombre}.csv`",
+        "",
+        f"**{meta['titulo']}**",
+        "",
+        "> Generado automáticamente por `src/diccionarios.py` (lo ejecuta `make data`). No editar a mano: los "
+        "cambios se hacen en `CONJUNTOS` dentro de ese archivo.",
+        "",
+        "## Trazabilidad",
+        "",
+        "| Campo | Valor |",
+        "|---|---|",
+        f"| Archivo | `data/processed/{nombre}.csv` (se lee con `encoding=\"utf-8-sig\"`) |",
+        f"| Generado por | `{meta['libreta']}` |",
+        f"| Fuente | {meta['fuente']} |",
+        f"| Unidad de observación | {meta['unidad']} |",
+        f"| Llave | `{', '.join(meta['llave'])}` ({'sin duplicados' if duplicados == 0 else f'{duplicados:,} duplicados'}) |",
+        f"| Filas × columnas | {len(df):,} × {df.shape[1]} |",
+    ]
+    if meta["tiempo"]:
+        t = df[meta["tiempo"]]
+        filas.append(f"| Periodo | {t.min():%Y-%m-%d %H:%M} a {t.max():%Y-%m-%d %H:%M} |")
+    filas += [
+        f"| Tamaño | {ruta_csv.stat().st_size / 1e6:,.1f} MB |",
+        f"| SHA-256 del CSV | `{_sha256(ruta_csv)}` |",
+        f"| Diccionario generado | {datetime.now():%Y-%m-%d %H:%M} |",
+        "",
+        "## Columnas",
+        "",
+        "| # | Columna | Tipo | Unidad | Descripción | Faltantes | Valores observados |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for i, col in enumerate(df.columns, 1):
+        s = df[col]
+        tipo = "código (texto)" if col in codigos else _tipo(s)
+        unidad, desc = documentadas.get(col, ("—", "**sin descripción: documentar en `src/diccionarios.py`**"))
+        faltantes = s.isna().mean() * 100
+        filas.append(f"| {i} | `{col}` | {tipo} | {unidad} | {desc} | "
+                     f"{faltantes:.1f} % | {_valores(s, tipo).replace('|', '/')} |")
+
+    filas += ["", "## Notas de procesamiento", ""] + [f"- {n}" for n in meta["notas"]]
+    if sin_doc or faltan_en_csv:
+        filas += ["", "## Avisos", ""]
+        if sin_doc:
+            filas.append(f"- Columnas del CSV sin descripción: {', '.join(f'`{c}`' for c in sin_doc)}.")
+        if faltan_en_csv:
+            filas.append(f"- Columnas documentadas que ya no están en el CSV: {', '.join(f'`{c}`' for c in faltan_en_csv)}.")
+
+    DICCIONARIOS_DIR.mkdir(parents=True, exist_ok=True)
+    salida = DICCIONARIOS_DIR / f"{nombre}.md"
+    salida.write_text("\n".join(filas) + "\n", encoding="utf-8")
+    if sin_doc or faltan_en_csv:
+        logger.warning(f"{salida.name}: columnas sin documentar {sin_doc}; documentadas que faltan {faltan_en_csv}")
+    logger.info(f"Diccionario escrito: {salida.relative_to(PROJ_ROOT).as_posix()}")
+    return salida
+
+
+def generar_indice() -> Path:
+    """Regenera references/README.md con la lista de diccionarios existentes."""
+    filas = [
+        "# Referencias",
+        "",
+        "> El índice de diccionarios se genera automáticamente con `src/diccionarios.py` (lo ejecuta `make data`).",
+        "",
+        "## Diccionarios de datos",
+        "",
+        "| Conjunto tidy | Contenido | Filas | Generado por | Diccionario |",
+        "|---|---|---|---|---|",
+    ]
+    for nombre, meta in CONJUNTOS.items():
+        csv = PROCESSED_DATA_DIR / f"{nombre}.csv"
+        md = DICCIONARIOS_DIR / f"{nombre}.md"
+        if not md.exists():
+            continue
+        n = sum(1 for _ in open(csv, encoding="utf-8-sig")) - 1 if csv.exists() else None
+        filas.append(f"| `data/processed/{nombre}.csv` | {meta['titulo']} | {_fmt(n) if n is not None else '—'} | "
+                     f"`{meta['libreta']}` | [diccionarios/{nombre}.md](diccionarios/{nombre}.md) |")
+    filas += [
+        "",
+        "Los datos de terceros que no se pueden regenerar (consultas del MCP de INEGI) están documentados en "
+        "[`data/external/denue_mcp/README.md`](../data/external/denue_mcp/README.md).",
+        "",
+        "## Otros documentos",
+        "",
+        "| Archivo | Contenido |",
+        "|---|---|",
+        "| [`fase_1.md`](fase_1.md), [`fase_2.md`](fase_2.md), [`fase_3.md`](fase_3.md) | Consignas de cada fase del curso |",
+        "| [`Notebook notations.md`](Notebook%20notations.md) | Convención de nombres de las libretas |",
+        "| [`preguntas_investigacion.md`](preguntas_investigacion.md) | Preguntas de investigación |",
+    ]
+    salida = REFERENCES_DIR / "README.md"
+    salida.write_text("\n".join(filas) + "\n", encoding="utf-8")
+    logger.info(f"Índice escrito: {salida.relative_to(PROJ_ROOT).as_posix()}")
+    return salida
+
+
+@app.command()
+def main(conjuntos: list[str] = typer.Argument(None, help="Nombres de los tidy (sin .csv). Por omisión, todos.")) -> None:
+    """Genera los diccionarios de datos de los tidy en references/diccionarios/ y el índice references/README.md."""
+    nombres = conjuntos or [n for n in CONJUNTOS if (PROCESSED_DATA_DIR / f"{n}.csv").exists()]
+    desconocidos = [n for n in nombres if n not in CONJUNTOS]
+    if desconocidos:
+        raise typer.BadParameter(f"Conjuntos sin metadatos: {desconocidos}. Disponibles: {list(CONJUNTOS)}")
+    for nombre in nombres:
+        generar_diccionario(nombre)
+    generar_indice()
+
+
+if __name__ == "__main__":
+    app()

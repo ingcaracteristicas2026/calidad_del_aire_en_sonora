@@ -67,10 +67,10 @@ create_environment:
 #################################################################################
 
 
-## Extrae el ZIP de REMAH/RUOA y genera los tidy de REMAH, RUOA y DENUE en data/processed/
+## Genera los tidy del INEGI (DENUE) y de REMAH/RUOA con sus diccionarios; se salta lo que ya existe (FORZAR=1 regenera)
 .PHONY: data
 data:
-	$(PYTHON_INTERPRETER) -m src.pipeline
+	$(PYTHON_INTERPRETER) -m src.pipeline $(if $(FORZAR),--forzar,)
 
 
 ## Fase 1 (fuente descartada): descarga las mediciones de la PROAES (API de datos.sonora.gob.mx)
@@ -88,6 +88,12 @@ process:
 ## Fase 1 (fuente descartada): descarga y procesa la PROAES
 .PHONY: data_proaes
 data_proaes: download process
+
+
+## Regenera los diccionarios de datos (references/diccionarios/) a partir de los tidy existentes
+.PHONY: diccionarios
+diccionarios:
+	$(PYTHON_INTERPRETER) -m src.diccionarios
 
 
 ## Genera las figuras del reporte y la presentación en reports/figures/ (requiere los tidy de REMAH)

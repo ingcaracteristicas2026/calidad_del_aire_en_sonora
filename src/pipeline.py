@@ -1,29 +1,28 @@
 """Canalización de datos: de ``data/raw/`` a los conjuntos tidy en ``data/processed/``.
 
-    make data                                  # = python -m src.pipeline
-    python -m src.pipeline --guardar-salidas   # además guarda las salidas en cada libreta
-    python -m src.pipeline --forzar-extraccion # vuelve a extraer el ZIP aunque ya exista la carpeta
+    make data                 # = python -m src.pipeline
+    make data FORZAR=1        # = python -m src.pipeline --forzar  (regenera aunque ya existan los tidy)
+
+    python -m src.pipeline --guardar-salidas    # además guarda las salidas en cada libreta
+    python -m src.pipeline --forzar-extraccion  # vuelve a extraer el ZIP aunque ya exista la carpeta
 
 Lo único que necesita un usuario nuevo es el ZIP de REMAH en ``data/raw/``::
 
     data/raw/REMAH calidad del aire dataset-*.zip
 
-A partir de ahí:
+Se trabaja en dos fases, en este orden. **Si los tidy de una fase ya existen, avisa y se salta a la siguiente** (con
+``FORZAR=1`` los regenera):
 
-1. Crea ``data/raw/calidad_del_aire/`` y ``data/raw/inegi/``.
-2. Extrae el ZIP (REMAH y RUOA) en ``data/raw/calidad_del_aire/``. Si la carpeta ``REMAH calidad del aire dataset/``
-   ya existe, no lo vuelve a extraer.
-3. Ejecuta, en orden, las libretas de procesamiento; cada una escribe su tidy en ``data/processed/``:
+1. **INEGI (DENUE)** — ``1.06-css-procesamiento-denue.ipynb``: descarga el DENUE en ``data/raw/inegi/denue/`` (si no
+   está) y escribe ``denue_hmo_tidy.csv``, ``denue_fuentes_hmo.csv`` y ``denue_conteos_hmo.csv``. No necesita nada local.
+2. **REMAH y RUOA** — busca el ZIP en ``data/raw/``. Si no está (ni la carpeta ya extraída), avisa que hay que conseguir
+   la fuente y se salta la fase. Si está, lo extrae en ``data/raw/calidad_del_aire/`` y ejecuta
+   ``1.04-css-procesamiento-remah.ipynb`` (``calidad_aire_hmo_tidy.csv``) y ``1.05-css-procesamiento-ruoa.ipynb``
+   (``ruoa_meteorologia_hmo_tidy.csv``).
 
-   - ``1.04-css-procesamiento-remah.ipynb`` -> ``calidad_aire_hmo_tidy.csv``
-   - ``1.05-css-procesamiento-ruoa.ipynb``  -> ``ruoa_meteorologia_hmo_tidy.csv``
-   - ``1.06-css-procesamiento-denue.ipynb`` -> ``denue_hmo_tidy.csv``, ``denue_fuentes_hmo.csv``,
-     ``denue_conteos_hmo.csv``. Descarga el DENUE del INEGI en ``data/raw/inegi/denue/``.
-
-4. Comprueba las salidas y muestra un resumen.
-
-**Sin el ZIP:** si no está el ZIP ni la carpeta ya extraída, avisa que hay que conseguir la fuente de REMAH/RUOA y
-ejecuta solo la parte del DENUE (no necesita nada local).
+Después de cada libreta escribe el diccionario de datos de cada tidy en ``references/diccionarios/``; si una fase se
+salta pero le falta algún diccionario, también lo escribe. Al final regenera el índice ``references/README.md`` y
+muestra qué se generó, qué se saltó y qué falta.
 
 Las libretas son la única fuente del procesamiento: este script solo las ejecuta (con ``nbclient``), así que no hay
 código duplicado. Por omisión no modifica las libretas; con ``--guardar-salidas`` las guarda con sus resultados.
@@ -42,6 +41,7 @@ from nbclient.exceptions import CellExecutionError
 import typer
 
 from src.config import PROCESSED_DATA_DIR, PROJ_ROOT, RAW_DATA_DIR
+from src.diccionarios import DICCIONARIOS_DIR, generar_diccionario, generar_indice
 
 app = typer.Typer()
 
@@ -56,28 +56,30 @@ CARPETA_REMAH = CALIDAD_AIRE_DIR / "REMAH calidad del aire dataset"
 ARCHIVOS_REMAH = ["remah_2022_2026_clean.csv", "geo_nodes_all.csv", "ruoa_complete_seasons_2022-2025.csv"]
 NOTEBOOKS_DIR = PROJ_ROOT / "notebooks"
 
-# (libreta, salidas, ¿necesita el ZIP de REMAH?)
-LIBRETAS = [
-    ("1.04-css-procesamiento-remah.ipynb", ["calidad_aire_hmo_tidy.csv"], True),
-    ("1.05-css-procesamiento-ruoa.ipynb", ["ruoa_meteorologia_hmo_tidy.csv"], True),
-    ("1.06-css-procesamiento-denue.ipynb", ["denue_hmo_tidy.csv", "denue_fuentes_hmo.csv", "denue_conteos_hmo.csv"],
-     False),
+# Fases en orden de ejecución: (nombre, necesita el ZIP de REMAH, [(libreta, [tidy que escribe])])
+FASES = [
+    ("INEGI (DENUE)", False, [
+        ("1.06-css-procesamiento-denue.ipynb", ["denue_hmo_tidy.csv", "denue_fuentes_hmo.csv", "denue_conteos_hmo.csv"]),
+    ]),
+    ("REMAH y RUOA", True, [
+        ("1.04-css-procesamiento-remah.ipynb", ["calidad_aire_hmo_tidy.csv"]),
+        ("1.05-css-procesamiento-ruoa.ipynb", ["ruoa_meteorologia_hmo_tidy.csv"]),  # usa el tidy de REMAH para validar
+    ]),
 ]
-
-MENSAJE_SIN_ZIP = f"""
-No se encontró el ZIP de REMAH/RUOA en {RAW_DATA_DIR.relative_to(PROJ_ROOT).as_posix()}/.
-
-  Para generar los tidy de calidad del aire (REMAH) y meteorología (RUOA) necesitas conseguir esa fuente:
-    1. Pide al equipo el archivo '{PATRON_ZIP}'.
-    2. Cópialo, sin extraerlo, en {RAW_DATA_DIR.relative_to(PROJ_ROOT).as_posix()}/
-    3. Vuelve a ejecutar 'make data'.
-
-  Mientras tanto se ejecuta solo la parte del INEGI (DENUE), que se descarga de internet.
-"""
 
 
 def _rel(ruta: Path) -> str:
     return ruta.relative_to(PROJ_ROOT).as_posix()
+
+
+MENSAJE_SIN_ZIP = f"""
+No se encontró el ZIP de REMAH/RUOA en {_rel(RAW_DATA_DIR)}/.
+
+  Para generar los tidy de calidad del aire (REMAH) y meteorología (RUOA) necesitas conseguir esa fuente:
+    1. Pide al equipo el archivo '{PATRON_ZIP}'.
+    2. Cópialo, sin extraerlo, en {_rel(RAW_DATA_DIR)}/
+    3. Vuelve a ejecutar 'make data'.
+"""
 
 
 def _error(mensaje: str) -> int:
@@ -94,20 +96,16 @@ def buscar_zip() -> Path | None:
     return None
 
 
-def preparar_raw(forzar: bool = False) -> bool:
-    """Crea las carpetas de data/raw/ y extrae el ZIP. Regresa True si los crudos de REMAH/RUOA están disponibles."""
-    for carpeta in (CALIDAD_AIRE_DIR, INEGI_DIR):
-        carpeta.mkdir(parents=True, exist_ok=True)
-
+def preparar_remah(forzar_extraccion: bool = False) -> bool:
+    """Extrae el ZIP de REMAH/RUOA si hace falta. Regresa True si los crudos están disponibles."""
     archivo = buscar_zip()
-    if CARPETA_REMAH.is_dir() and not forzar:
-        logger.info(f"Ya existe {_rel(CARPETA_REMAH)}/; no se extrae el ZIP.")
+    if CARPETA_REMAH.is_dir() and not forzar_extraccion:
+        logger.info(f"Los crudos de REMAH/RUOA ya están extraídos en {_rel(CARPETA_REMAH)}/; no se extrae el ZIP.")
     elif archivo is None:
-        if CARPETA_REMAH.is_dir():
-            logger.warning(f"--forzar-extraccion: no hay ZIP que extraer; se usa {_rel(CARPETA_REMAH)}/ tal como está.")
-        else:
+        if not CARPETA_REMAH.is_dir():
             logger.warning(MENSAJE_SIN_ZIP)
             return False
+        logger.warning(f"--forzar-extraccion: no hay ZIP que extraer; se usa {_rel(CARPETA_REMAH)}/ tal como está.")
     else:
         logger.info(f"Extrayendo {_rel(archivo)} en {_rel(CALIDAD_AIRE_DIR)}/ ...")
         destino = CALIDAD_AIRE_DIR.resolve()
@@ -141,40 +139,80 @@ def ejecutar_libreta(nombre: str, guardar: bool, timeout: int) -> float:
     return time.perf_counter() - inicio
 
 
-@app.command()
-def main(
-    guardar_salidas: bool = typer.Option(False, "--guardar-salidas", help="Guarda las salidas en cada libreta."),
-    forzar_extraccion: bool = typer.Option(False, "--forzar-extraccion", help="Vuelve a extraer el ZIP."),
-    timeout: int = typer.Option(1800, help="Segundos máximos por celda."),
-) -> None:
-    """Crea data/raw/calidad_del_aire e inegi a partir del ZIP de REMAH y genera los tidy en data/processed/."""
-    hay_remah = preparar_raw(forzar_extraccion)
-    PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)
-
-    ejecutadas, omitidas = [], []
-    for nombre, salidas, necesita_remah in LIBRETAS:
-        if necesita_remah and not hay_remah:
-            omitidas.append(nombre)
-            logger.warning(f"Se omite {nombre}: falta el ZIP de REMAH/RUOA.")
-            continue
+def ejecutar_fase(libretas, guardar: bool, timeout: int) -> None:
+    """Ejecuta las libretas de una fase y escribe el diccionario de cada tidy en cuanto se genera."""
+    for nombre, salidas in libretas:
         logger.info(f"Ejecutando {nombre} ...")
-        segundos = ejecutar_libreta(nombre, guardar_salidas, timeout)
+        segundos = ejecutar_libreta(nombre, guardar, timeout)
         faltan = [s for s in salidas if not (PROCESSED_DATA_DIR / s).exists()]
         if faltan:
             raise typer.Exit(_error(f"{nombre} terminó, pero no generó: {faltan}"))
         logger.success(f"{nombre} terminada en {segundos:.0f} s")
-        ejecutadas.append((nombre, salidas))
-
-    logger.info(f"Conjuntos tidy en {_rel(PROCESSED_DATA_DIR)}/:")
-    for _, salidas in ejecutadas:
         for s in salidas:
-            ruta = PROCESSED_DATA_DIR / s
-            with open(ruta, encoding="utf-8-sig") as f:
-                filas = sum(1 for _ in f) - 1
-            logger.info(f"  {s:<34} {filas:>9,} filas  {ruta.stat().st_size / 1e6:6.1f} MB")
-    if omitidas:
-        logger.warning(f"Terminó solo la parte del INEGI. Faltan los tidy de REMAH y RUOA ({', '.join(omitidas)}): "
-                       f"copia el ZIP en {_rel(RAW_DATA_DIR)}/ y vuelve a ejecutar 'make data'.")
+            generar_diccionario(Path(s).stem)
+
+
+def _filas(ruta: Path) -> int:
+    with open(ruta, encoding="utf-8-sig") as f:
+        return sum(1 for _ in f) - 1
+
+
+@app.command()
+def main(
+    forzar: bool = typer.Option(False, "--forzar", help="Regenera los tidy aunque ya existan (make data FORZAR=1)."),
+    guardar_salidas: bool = typer.Option(False, "--guardar-salidas", help="Guarda las salidas en cada libreta."),
+    forzar_extraccion: bool = typer.Option(False, "--forzar-extraccion", help="Vuelve a extraer el ZIP."),
+    timeout: int = typer.Option(1800, help="Segundos máximos por celda."),
+) -> None:
+    """Genera los tidy del INEGI (DENUE) y de REMAH/RUOA en data/processed/, con sus diccionarios en references/."""
+    for carpeta in (CALIDAD_AIRE_DIR, INEGI_DIR, PROCESSED_DATA_DIR):
+        carpeta.mkdir(parents=True, exist_ok=True)
+
+    estado = {}  # fase -> "generada" | "ya existía" | "falta la fuente"
+    restaurados = []  # diccionarios que faltaban en fases que se saltaron
+    for fase, necesita_zip, libretas in FASES:
+        salidas = [s for _, ss in libretas for s in ss]
+        logger.info(f"── Fase {fase} " + "─" * max(0, 60 - len(fase)))
+
+        if not forzar and all((PROCESSED_DATA_DIR / s).exists() for s in salidas):
+            logger.warning(f"Los tidy de {fase} ya existen ({', '.join(salidas)}); se salta esta fase. "
+                           "Para regenerarlos: make data FORZAR=1")
+            for s in salidas:  # el tidy ya está, pero su diccionario podría faltar
+                if not (DICCIONARIOS_DIR / f"{Path(s).stem}.md").exists():
+                    generar_diccionario(Path(s).stem)
+                    restaurados.append(Path(s).stem)
+            estado[fase] = "ya existía"
+            continue
+
+        if necesita_zip and not preparar_remah(forzar_extraccion):
+            logger.warning(f"Se salta la fase {fase}: falta la fuente.")
+            estado[fase] = "falta la fuente"
+            continue
+
+        ejecutar_fase(libretas, guardar_salidas, timeout)
+        estado[fase] = "generada"
+
+    generar_indice()
+
+    # Resumen
+    logger.info("── Resumen " + "─" * 55)
+    for fase, _, libretas in FASES:
+        logger.info(f"{fase}: {estado[fase]}")
+        for _, salidas in libretas:
+            for s in salidas:
+                ruta = PROCESSED_DATA_DIR / s
+                if ruta.exists():
+                    logger.info(f"    {s:<34} {_filas(ruta):>9,} filas  {ruta.stat().st_size / 1e6:6.1f} MB")
+                else:
+                    logger.info(f"    {s:<34} {'no existe':>15}")
+    logger.info(f"Diccionarios en {_rel(DICCIONARIOS_DIR)}/ e índice en references/README.md")
+
+    if "falta la fuente" in estado.values():
+        logger.warning(f"Faltan los tidy de REMAH y RUOA: copia el ZIP en {_rel(RAW_DATA_DIR)}/ y vuelve a ejecutar "
+                       "'make data'.")
+    elif all(e == "ya existía" for e in estado.values()):
+        extra = f" Solo se restauraron diccionarios faltantes: {restaurados}." if restaurados else ""
+        logger.success(f"Todos los tidy ya estaban generados; no se reprocesó nada.{extra} Para regenerar: make data FORZAR=1")
     else:
         logger.success("Listo.")
 

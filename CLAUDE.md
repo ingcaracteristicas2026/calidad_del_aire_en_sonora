@@ -49,6 +49,25 @@ de nuevo los crudos (el zip de REMAH lo comparte el equipo) y regenerar el tidy 
   Tarda unos 65 s y los resultados son idénticos byte a byte a los de VS Code; se probó en una copia limpia con solo el
   ZIP. Por omisión no guarda salidas en las libretas; con `--guardar-salidas` sí.
 - **Sin ZIP** (y sin la carpeta ya extraída): avisa que hay que conseguir la fuente y ejecuta solo la 1.06 (DENUE).
+- **Fases (versión vigente):**
+  1. **INEGI (DENUE)**, con la 1.06.
+  2. **REMAH y RUOA**, con la 1.04 y la 1.05; necesita el ZIP.
+
+  Si los tidy de una fase ya existen, avisa y **pasa a la siguiente** (no aborta todo). `make data FORZAR=1` (=
+  `--forzar`) regenera. Si a una fase saltada le falta su diccionario, lo escribe. Se probaron cinco escenarios en
+  copias limpias: usuario nuevo con ZIP, todo ya generado, diccionario borrado, `--forzar` y usuario sin ZIP.
+- **Diccionarios de datos:** tras cada libreta, `src/diccionarios.py` escribe `references/diccionarios/<tidy>.md` y el
+  índice `references/README.md`. Cada diccionario lleva:
+  - trazabilidad: libreta, fuente, llave, periodo y SHA-256 del CSV;
+  - columnas: tipo, unidad, faltantes y rangos;
+  - notas de procesamiento.
+
+  Las descripciones están en `CONJUNTOS` dentro de ese archivo; si una libreta agrega columnas, hay que documentarlas
+  ahí (si no, salen como "sin descripción"). Para regenerarlos: `make diccionarios`. El usuario borró los diccionarios
+  viejos de la PROAES (`references/calidad_del_aire/`).
+- **Temporadas (2026-11-18):** REMAH usa `01-Winter` (dic-feb), `02-Spring`, `03-Summer` y `04-Fall`, y diciembre cuenta
+  para el año siguiente. El crudo de la RUOA numeraba distinto (`01-Spring` … `04-Winter`); la 1.05 ahora usa los
+  códigos de REMAH, así que `year_season` coincide en el 100 % de las horas comunes.
 - **Makefile:** la ruta de la PROAES quedó como `make data_proaes`.
 - **requirements.txt:** se pasó de UTF-16 a UTF-8 y se le agregó `nbclient==0.11.0`.
 - **make en Windows:** `winget install ezwinports.make`.
