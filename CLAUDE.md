@@ -29,6 +29,7 @@ está en `references/Notebook notations.md` (`<fase>.<num>-<iniciales>-<descripc
 | Fuente | Ubicación local | Estado |
 |---|---|---|
 | **REMAH** (Red de Monitoreo Ambiental de Hermosillo): lecturas horarias de 24 nodos, 2022-07 a 2026-08 | `data/raw/calidad_del_aire/REMAH calidad del aire dataset/` (`remah_2022_2026_clean.csv`, `geo_nodes_all.csv`) | **Fuente principal del EDA.** Llegó como zip, descargado a mano; *no* lo baja `make download` |
+| **RUOA** (Red Universitaria de Observatorios Atmosféricos, estación Hermosillo «erno»): meteorología, 2022-07 a 2026-09 | misma carpeta de REMAH: `ruoa_complete_seasons_2022-2025.csv` y `RUOA Meteorología 2026/RUOA_erno_2026_MM.csv` | `notebooks/1.05-css-procesamiento-ruoa.ipynb` genera `data/processed/ruoa_meteorologia_hmo_tidy.csv` |
 | Portal de Datos Abiertos de Sonora (PROAES), mediciones móviles 2024-2025 | `data/raw/calidad_del_aire/Mediciones 2024 - 2025.xlsx` | Fase 1; se descarga con `make download` (API CKAN) |
 | Hermosillo ¿Cómo vamos?, encuestas de percepción 2024 y 2025 | `data/raw/hmo_como_vamos/` | Descargado; aún sin integrar |
 | INEGI (`vmrc_26.xlsx`, vehículos de motor registrados) | `data/raw/inegi/` | Descargado; aún sin integrar |
@@ -36,6 +37,19 @@ está en `references/Notebook notations.md` (`<fase>.<num>-<iniciales>-<descripc
 **`data/raw/*` y `data/processed/*` están en `.gitignore`.** En un dispositivo nuevo hay que conseguir
 de nuevo los crudos (el zip de REMAH lo comparte el equipo) y regenerar el tidy corriendo
 `notebooks/1.04-css-procesamiento-remah.ipynb`.
+
+**Tidy de la RUOA (2026-11-18):** `data/processed/ruoa_meteorologia_hmo_tidy.csv`, con 36,389 horas (2022-07-01 a
+2026-09-25). Columnas: `Time, temperature, humidity, wind_speed, wind_speed_max, wind_dir, rain, pressure, radiation,
+origen, n_minutos, season, year_for_season, year_season`. Se lee con `utf-8-sig`. Decisiones:
+- **`Time` es el inicio de la hora, como en REMAH**, así que se une directo por `Time`. La parte horaria cruda viene
+  etiquetada al final de la hora y se recorrió −1 h.
+- **Resolución:** el crudo es horario hasta 2025-09 y por minuto desde 2025-10. Los minutos se agregan a horas
+  (dirección del viento con promedio vectorial; mínimo 45 minutos válidos por hora).
+- **Calidad:**
+  - Se anularon la temperatura y la humedad en las fallas del sensor, detectadas contra la mediana de REMAH. Los
+    periodos largos son 2023-11-04 a 2024-01-17 y 2024-09-10 a 2024-10-07.
+  - La humedad se acotó a 100 y la radiación menor que −20 se anuló.
+  - De octubre a diciembre de 2025 no hay ráfaga ni radiación.
 
 **Conjunto tidy del EDA:** `data/processed/calidad_aire_hmo_tidy.csv`, con 329,461 filas y 22 nodos.
 Columnas: `Time, node, latitude, longitude, temperature, humidity, pressure, pm2_5, pm10, season,
