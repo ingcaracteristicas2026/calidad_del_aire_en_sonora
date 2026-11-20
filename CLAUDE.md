@@ -167,6 +167,24 @@ Estructura de entregables de la fase 2 (desde 2026-11-10):
 `references/fase_3.md` está vacío. Lo esperado es integrar INEGI y ¿Cómo vamos? para responder los
 "factores" de la pregunta, y terminar el tablero (`reports/dash.py`).
 
+**Google Earth Engine (2026-11-20):** `notebooks/1.07-mcmt-procesamiento-gee.ipynb` es la tercera fase de `make data`
+(`--solo gee`; `make data_gee` actualiza la caché).
+- **Fuentes:** AOD MAIAC (`MODIS/061/MCD19A2_GRANULES`, desde 2000), Sentinel-5P (NO2, CO e índice de aerosoles, desde
+  2018-07), FIRMS (focos a 50 y 150 km) y ERA5-Land horario (desde 2022-07). Los IDs, bandas y bits se verificaron contra
+  el catálogo STAC.
+- **Salidas:** `gee_satelite_hmo_diario.csv` (zona urbana), `gee_satelite_nodos_diario.csv` (pixel de cada sensor) y
+  `gee_era5_hmo_horario.csv` (hora local de inicio, como REMAH).
+- **Caché versionada** en `data/external/gee/<producto>/<producto>_<año>.csv.gz`: sin credenciales, la libreta arma los
+  tidy desde ahí. Sin caché ni credenciales, `make data` salta la fase con un aviso.
+- **Acceso:** el ID del proyecto está en `.env` (`GEE_PROJECT`, no versionado). Las credenciales están **dentro del
+  contenedor** (`/root/.config/earthengine`), así que la descarga se corre con `podman exec ... make data_gee`.
+- **Descarga (2026-11-20):** completa en ~15 min; caché de 4.7 MB. AOD 2000-02-24 a 2026-11-18, S5P hasta 2026-11-10/17,
+  ERA5 hasta 2026-11-15. La zona urbana (207 km²) excluye Bahía Kino (98 km del centro).
+- **Validación:** ERA5 vs RUOA: temperatura r = 0.98, viento r = 0.67, dirección 31° de diferencia mediana. El AOD
+  **no sirve como sustituto directo de la PM2.5**: ρ = −0.32 crudo y +0.02 dentro de cada mes (el AOD es máximo en
+  verano y la PM2.5 en invierno, por la inversión). El NO2 sí acompaña a la PM2.5 (ρ = +0.28; +0.21 dentro del mes).
+  `aod_frac_polvo` es siempre 0 y `aod_frac_humo` casi siempre (se verificó que los bits funcionan sobre el Sahara).
+
 **DENUE automático (2026-11-18):** `notebooks/1.06-css-procesamiento-denue.ipynb` reemplaza al MCP.
 - **Descarga:** baja la descarga masiva de Sonora (`denue_26_csv.zip`, sin token) a `data/raw/inegi/denue/` y
   registra la edición y el SHA-256 en `metadata.json`. El CSV viene en cp1252.

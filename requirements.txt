@@ -16,6 +16,7 @@ contourpy==1.4.0
 cycler==0.12.1
 dacite==1.9.2
 debugpy==1.8.22
+earthengine-api==1.7.53
 et_xmlfile==2.0.0
 executing==2.2.1
 fastjsonschema==2.22.3

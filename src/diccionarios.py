@@ -41,6 +41,9 @@ TEMPORADA = [
     ("year_season", "—", "Año y temporada juntos (p. ej. `2026-01-Winter`), útil para agrupar"),
 ]
 
+FUENTE_GEE = ("Google Earth Engine (<https://earthengine.google.com/>). Caché versionada en `data/external/gee/` "
+              "(un `csv.gz` por producto y año); la libreta solo se conecta a GEE para bajar lo que falte.")
+
 CONJUNTOS = {
     "calidad_aire_hmo_tidy": {
         "titulo": "Calidad del aire de la REMAH (horaria por sensor)",
@@ -215,6 +218,103 @@ CONJUNTOS = {
             ("nombre", "—", "Nombre del código SCIAN"),
             ("personal", "—", "Rango de personal ocupado, o `todos`"),
             ("total", "establecimientos", "Número de establecimientos"),
+        ],
+    },
+    "gee_satelite_hmo_diario": {
+        "titulo": "Satélite sobre la zona urbana de Hermosillo (diario): AOD, Sentinel-5P y focos de incendio",
+        "libreta": "notebooks/1.07-mcmt-procesamiento-gee.ipynb",
+        "fuente": FUENTE_GEE + " Colecciones: `MODIS/061/MCD19A2_GRANULES` (MAIAC), `COPERNICUS/S5P/OFFL/L3_NO2`, "
+                  "`L3_CO`, `L3_AER_AI` y `FIRMS`.",
+        "unidad": "Un día (UTC) sobre la zona urbana: envolvente convexa de los sensores de REMAH más 2 km.",
+        "llave": ["fecha"],
+        "tiempo": "fecha",
+        "notas": [
+            "Compuesto diario: promedio de todas las imágenes del día (pasadas de Terra y Aqua; órbitas de "
+            "Sentinel-5P). Las pasadas son de 10:30 a 13:30 hora local, así que el día UTC coincide con el día local.",
+            "AOD: solo pixeles despejados (bits 0-2 de `AOD_QA` = 1) y sin nubes adyacentes (bits 5-7 = 0); "
+            "`Optical_Depth_055` × 0.001. El tipo de aerosol sale de los bits 13-14 (1 = humo, 2 = polvo).",
+            "Sentinel-5P: los L3 de GEE ya vienen filtrados por `qa_value` (≥ 75 % NO₂ troposférico, ≥ 80 % índice "
+            "de aerosoles, ≥ 50 % CO). Hay datos desde 2018-07; antes, las columnas quedan vacías.",
+            "FIRMS es un producto casi en tiempo real que el catálogo describe como «no de calidad científica»: sirve "
+            "para contar eventos, no para medir emisiones. Las detecciones nocturnas cerca de medianoche pueden caer "
+            "en el día UTC siguiente.",
+            "`aod_frac_humo` y `aod_frac_polvo` son casi siempre 0: MAIAC solo cambia al modelo de humo o polvo en eventos "
+            "intensos (se verificó que los bits sí marcan polvo sobre el Sahara). En Hermosillo, el humo aparece en el "
+            "0.1 % de los días y el polvo nunca (2000-2026).",
+            "Los focos se cuentan en una malla EPSG:4326 de 1 km; el pixel nativo de FIRMS es de ~0.93 km (sinusoidal), "
+            "así que el conteo es aproximado.",
+            "El AOD y el NO₂ son columnas de toda la atmósfera, no concentraciones a nivel del suelo: se relacionan con "
+            "la PM2.5 y el tráfico, pero no son equivalentes.",
+        ],
+        "columnas": [
+            ("fecha", "día UTC", "Día del compuesto"),
+            ("aod_055", "adimensional", "Espesor óptico de aerosoles a 550 nm (MAIAC), promedio de la zona"),
+            ("aod_cobertura", "fracción", "Fracción de la zona con AOD válido ese día (promedio de las pasadas)"),
+            ("aod_frac_humo", "fracción", "De los pixeles válidos, fracción calculada con el modelo de humo"),
+            ("aod_frac_polvo", "fracción", "De los pixeles válidos, fracción calculada con el modelo de polvo"),
+            ("no2_trop", "µmol/m²", "Columna troposférica de NO₂ (Sentinel-5P), promedio de la zona"),
+            ("co", "mmol/m²", "Columna total de CO (Sentinel-5P), promedio de la zona"),
+            ("aer_ai", "adimensional", "Índice de aerosoles absorbentes UV (Sentinel-5P); positivo indica humo o polvo"),
+            ("focos_50km", "pixeles", "Pixeles de 1 km con foco de incendio (confianza ≥ 30) a menos de 50 km"),
+            ("focos_150km", "pixeles", "Pixeles de 1 km con foco de incendio (confianza ≥ 30) a menos de 150 km"),
+            *TEMPORADA,
+        ],
+    },
+    "gee_satelite_nodos_diario": {
+        "titulo": "Satélite en la ubicación de cada sensor de REMAH (diario): AOD y Sentinel-5P",
+        "libreta": "notebooks/1.07-mcmt-procesamiento-gee.ipynb",
+        "fuente": FUENTE_GEE + " Colecciones: `MODIS/061/MCD19A2_GRANULES` y `COPERNICUS/S5P/OFFL/L3_NO2`, `L3_CO`, "
+                  "`L3_AER_AI`. Coordenadas: mediana de cada nodo en el tidy de REMAH.",
+        "unidad": "Un día (UTC) en el pixel que contiene a un sensor (`node`) de REMAH.",
+        "llave": ["fecha", "node"],
+        "tiempo": "fecha",
+        "notas": [
+            "Los valores existen aunque el sensor no estuviera instalado: describen el lugar, no la medición de REMAH.",
+            "Mismos filtros de calidad que `gee_satelite_hmo_diario`. El pixel del AOD es de 1 km; el de "
+            "Sentinel-5P es de ~1.1 km en la malla L3, pero la medición nativa es de unos 5 km, así que sensores "
+            "cercanos comparten valores parecidos.",
+        ],
+        "columnas": [
+            ("fecha", "día UTC", "Día del compuesto"),
+            ("node", "—", "Nombre del sensor (nodo) de REMAH"),
+            ("latitude", "grados", "Latitud del sensor (WGS84), mediana del tidy de REMAH"),
+            ("longitude", "grados", "Longitud del sensor (WGS84), mediana del tidy de REMAH"),
+            ("aod_055", "adimensional", "Espesor óptico de aerosoles a 550 nm (MAIAC)"),
+            ("no2_trop", "µmol/m²", "Columna troposférica de NO₂ (Sentinel-5P)"),
+            ("co", "mmol/m²", "Columna total de CO (Sentinel-5P)"),
+            ("aer_ai", "adimensional", "Índice de aerosoles absorbentes UV (Sentinel-5P)"),
+        ],
+    },
+    "gee_era5_hmo_horario": {
+        "titulo": "Reanálisis ERA5-Land en el centro de Hermosillo (horario)",
+        "libreta": "notebooks/1.07-mcmt-procesamiento-gee.ipynb",
+        "fuente": FUENTE_GEE + " Colección `ECMWF/ERA5_LAND/HOURLY` (Copernicus C3S), pixel de ~11 km que contiene "
+                  "el centro de la red de REMAH.",
+        "unidad": "Una hora de ERA5-Land en el centro de la red.",
+        "llave": ["Time"],
+        "tiempo": "Time",
+        "notas": [
+            "`Time` es la hora local (UTC−7, Sonora no cambia de horario) de **inicio** del intervalo, como en REMAH "
+            "y la RUOA: se une directamente por `Time`.",
+            "Las variables instantáneas (viento, temperatura, punto de rocío, presión) son el valor de ERA5 a esa "
+            "hora. La lluvia de ERA5 en la hora t es la acumulada de t−1 a t, así que se recorrió −1 h.",
+            "Humedad relativa calculada con la fórmula de Magnus (Alduchov y Eskridge, 1996) a partir de la "
+            "temperatura y el punto de rocío, acotada a 100 %.",
+            "Es un reanálisis (modelo con asimilación de observaciones) a ~11 km: representa la región, no un punto "
+            "de la ciudad. Para el detalle local, la RUOA.",
+        ],
+        "columnas": [
+            ("Time", "hora local", "Inicio de la hora"),
+            ("temperature", "°C", "Temperatura del aire a 2 m"),
+            ("dewpoint", "°C", "Temperatura de punto de rocío a 2 m"),
+            ("humidity", "%", "Humedad relativa calculada"),
+            ("wind_speed", "m/s", "Velocidad del viento a 10 m"),
+            ("wind_dir", "grados", "Dirección de donde viene el viento (0 = norte, 90 = este)"),
+            ("u10", "m/s", "Componente este-oeste del viento a 10 m (positivo hacia el este)"),
+            ("v10", "m/s", "Componente norte-sur del viento a 10 m (positivo hacia el norte)"),
+            ("rain", "mm", "Lluvia acumulada en la hora"),
+            ("pressure", "hPa", "Presión en superficie"),
+            *TEMPORADA,
         ],
     },
 }
