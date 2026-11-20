@@ -67,7 +67,7 @@ create_environment:
 #################################################################################
 
 
-## Genera los tidy del INEGI (DENUE) y de REMAH/RUOA con sus diccionarios; se salta lo que ya existe (FORZAR=1 regenera)
+## Genera los tidy del INEGI (DENUE), REMAH/RUOA y GEE con sus diccionarios; se salta lo que ya existe (FORZAR=1 regenera)
 .PHONY: data
 data:
 	$(PYTHON_INTERPRETER) -m src.pipeline $(if $(FORZAR),--forzar,)
@@ -88,6 +88,12 @@ process:
 ## Fase 1 (fuente descartada): descarga y procesa la PROAES
 .PHONY: data_proaes
 data_proaes: download process
+
+
+## Descarga lo que falte de Google Earth Engine (requiere GEE_PROJECT en .env y earthengine authenticate) y rearma sus tidy
+.PHONY: data_gee
+data_gee:
+	GEE_ACTUALIZAR=1 $(PYTHON_INTERPRETER) -m src.pipeline --solo gee --forzar
 
 
 ## Regenera los diccionarios de datos (references/diccionarios/) a partir de los tidy existentes
