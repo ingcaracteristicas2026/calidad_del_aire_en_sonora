@@ -74,7 +74,8 @@ FASES = [
     ]),
     ("gee", "Google Earth Engine", "gee", [  # después de REMAH: toma de ahí las coordenadas de los sensores
         ("1.07-mcmt-procesamiento-gee.ipynb",
-         ["gee_satelite_hmo_diario.csv", "gee_satelite_nodos_diario.csv", "gee_era5_hmo_horario.csv"]),
+         ["gee_satelite_hmo_diario.csv", "gee_satelite_nodos_diario.csv", "gee_era5_hmo_horario.csv",
+          "gee_firms_focos_hmo.csv", "gee_mallas_hmo.csv"]),
     ]),
 ]
 FALTA_FUENTE = {

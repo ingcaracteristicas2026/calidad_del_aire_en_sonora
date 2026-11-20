@@ -185,6 +185,15 @@ Estructura de entregables de la fase 2 (desde 2026-11-10):
   verano y la PM2.5 en invierno, por la inversión). El NO2 sí acompaña a la PM2.5 (ρ = +0.28; +0.21 dentro del mes).
   `aod_frac_polvo` es siempre 0 y `aod_frac_humo` casi siempre (se verificó que los bits funcionan sobre el Sahara).
 
+**Exploración espacial de GEE (2026-11-20):** `notebooks/2.05-mcmt-exploracion-gee.ipynb` filtra cada dato de GEE con
+perímetros del INEGI (`src/perimetro.py`, Marco Geoestadístico 2024 de Sonora en `data/raw/inegi/marco_geo/`, ~80 MB):
+localidad urbana (CVEGEO 260300001, 204.3 km²), anillo de 10 km y municipio (16,908 km²). La 1.07 ahora también baja
+`gee_firms_focos_hmo.csv` (79,468 focos con ubicación, ±1.5°) y `gee_mallas_hmo.csv` (promedios por año y temporada en
+pixeles; las temporadas de varios años se piden año por año porque juntas exceden la memoria de GEE).
+- NO₂: la ciudad tiene de 1.4 a 1.6 veces el del anillo; el domingo baja 19 %. CO sin diferencia urbana.
+- Focos: ~11/año en la ciudad, 60 en el anillo y 367 en el resto del municipio (2001-2025), máximo en mayo-junio.
+- Viento: en invierno, el 21.4 % de las horas viene del noroeste (7.4 % en verano).
+
 **DENUE automático (2026-11-18):** `notebooks/1.06-css-procesamiento-denue.ipynb` reemplaza al MCP.
 - **Descarga:** baja la descarga masiva de Sonora (`denue_26_csv.zip`, sin token) a `data/raw/inegi/denue/` y
   registra la edición y el SHA-256 en `metadata.json`. El CSV viene en cp1252.

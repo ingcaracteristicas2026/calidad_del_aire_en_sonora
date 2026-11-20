@@ -10,6 +10,8 @@ caché, cualquiera arma los tidy con `make data` **sin credenciales**.
 | `s5p/` | `COPERNICUS/S5P/OFFL/L3_NO2`, `L3_CO`, `L3_AER_AI` | día × (sensor o `__zona__`): `no2_trop`, `co` (mol/m²), `aer_ai` | 2018-07-01 |
 | `firms/` | `FIRMS` | día × radio (`__r50__`, `__r150__`): `foco` (pixeles con confianza ≥ 30) | 2000-11-01 |
 | `era5/` | `ECMWF/ERA5_LAND/HOURLY` | hora UTC en el centro de la red: `u10`, `v10`, `t2m`, `d2m` (K), `tp` (m), `sp` (Pa) | 2022-06-30 |
+| `firms_puntos/` | `FIRMS` | foco × día en una caja de ±1.5°: `longitude`, `latitude`, `T21`, `confidence` | 2000-11-01 |
+| `mallas/` | AOD, Sentinel-5P y `ECMWF/ERA5_LAND/MONTHLY_AGGR` | un archivo por variable: pixel × columnas `anual_<año>` y `temporada_<año>_<temporada>` | 2001 (AOD), 2019 (S5P), 2023 (viento) |
 | `nodos.csv` | — | coordenadas de los sensores usadas en la extracción (mediana por nodo del tidy de REMAH) | — |
 
 Cada producto se guarda en un `<producto>_<año>.csv.gz`. Los días son UTC; la conversión a hora local y a unidades

@@ -317,6 +317,62 @@ CONJUNTOS = {
             *TEMPORADA,
         ],
     },
+    "gee_firms_focos_hmo": {
+        "titulo": "Focos de incendio de FIRMS con ubicación, alrededor de Hermosillo",
+        "libreta": "notebooks/1.07-mcmt-procesamiento-gee.ipynb",
+        "fuente": FUENTE_GEE + " Colección `FIRMS` (MODIS MOD14/MYD14 rasterizado por NASA LANCE).",
+        "unidad": "Un pixel de ~1 km con un foco de incendio de confianza ≥ 30 en un día (UTC), en una caja de ±1.5° "
+                  "alrededor del centro de la red de REMAH.",
+        "llave": ["fecha", "longitude", "latitude"],
+        "tiempo": "fecha",
+        "notas": [
+            "Las coordenadas son el centro del pixel en la proyección nativa de FIRMS (sinusoidal, ~0.93 km), no la "
+            "ubicación exacta del fuego.",
+            "FIRMS es un producto casi en tiempo real que el catálogo describe como «no de calidad científica»: sirve "
+            "para contar y ubicar eventos, no para medir emisiones.",
+            "`km_centro` es una distancia aproximada (equirrectangular) al centro de la red (mediana de los sensores: "
+            "29.0834 N, 110.9703 W). Para recortar con perímetros oficiales, usar `src/perimetro.py`.",
+        ],
+        "columnas": [
+            ("fecha", "día UTC", "Día de la detección"),
+            ("longitude", "grados", "Longitud del centro del pixel (WGS84)"),
+            ("latitude", "grados", "Latitud del centro del pixel (WGS84)"),
+            ("t21", "K", "Temperatura de brillo del pixel (canales 21/22 de MODIS)"),
+            ("confianza", "%", "Confianza de la detección (30-80 nominal, > 80 alta)"),
+            ("km_centro", "km", "Distancia aproximada al centro de la red de REMAH"),
+            *TEMPORADA,
+        ],
+    },
+    "gee_mallas_hmo": {
+        "titulo": "Mallas de satélite y viento alrededor de Hermosillo (promedios por año y por temporada)",
+        "libreta": "notebooks/1.07-mcmt-procesamiento-gee.ipynb",
+        "fuente": FUENTE_GEE + " Colecciones: `MODIS/061/MCD19A2_GRANULES`, `COPERNICUS/S5P/OFFL/L3_NO2`, `L3_CO`, "
+                  "`L3_AER_AI` y `ECMWF/ERA5_LAND/MONTHLY_AGGR`.",
+        "unidad": "Un pixel de una malla EPSG:4326 con el promedio de una variable en un año o una temporada.",
+        "llave": ["variable", "tipo", "periodo", "longitude", "latitude"],
+        "tiempo": None,
+        "notas": [
+            "Satélite (AOD, NO₂, CO, índice de aerosoles): caja de ±0.4° alrededor del centro de la red, pixeles de "
+            "~1 km (AOD) y ~1.1 km (Sentinel-5P, cuya medición nativa es de ~5 km). Viento: caja de ±1.5°, pixeles de "
+            "~11 km.",
+            "`tipo = anual`: promedio del año (AOD 2001-2025; Sentinel-5P 2019-2025). `tipo = temporada`: promedio de "
+            "los promedios de esa temporada en cada año (cada año pesa igual): 2019-2025 para el satélite (el invierno, "
+            "2020-2025, porque el de 2019 empezaría en dic-2018) y del invierno de 2023 al verano de 2026 para el viento. "
+            "El detalle por año y temporada está en la caché (`data/external/gee/mallas/`).",
+            "El viento es el promedio de las componentes `u10` y `v10` (viento resultante): su magnitud es menor que la "
+            "velocidad media si la dirección cambia mucho.",
+            "Un pixel faltante es un pixel sin ninguna observación válida en el periodo. En el viento, el ~18 % de "
+            "faltantes es el Golfo de California: ERA5-Land solo cubre tierra.",
+        ],
+        "columnas": [
+            ("variable", "—", "`aod_055`, `no2_trop` (µmol/m²), `co` (mmol/m²), `aer_ai`, `u10` o `v10` (m/s)"),
+            ("tipo", "—", "`anual` o `temporada`"),
+            ("periodo", "—", "Año (`2019`) o temporada (`01-Winter`, `02-Spring`, `03-Summer`, `04-Fall`)"),
+            ("longitude", "grados", "Longitud del centro del pixel (WGS84)"),
+            ("latitude", "grados", "Latitud del centro del pixel (WGS84)"),
+            ("valor", "según `variable`", "Promedio de la variable en el pixel y el periodo"),
+        ],
+    },
 }
 
 
