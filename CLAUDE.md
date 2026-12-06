@@ -196,7 +196,7 @@ pixeles; las temporadas de varios años se piden año por año porque juntas exc
 
 **Historia de los incendios (2026-12-05):** `notebooks/4.01-css-historia-incendios-hmo.ipynb` cruza la 2.03 (vía
 `src/casos.py`), el DENUE, la RUOA, FIRMS y los perímetros del INEGI. Genera
-`reports/historia-incendios/mapa_incendios.html`: una sola página con pestañas Waldo's y Sam's
+`docs/mapa_incendios.html`: una sola página con pestañas Waldo's y Sam's
 (cada mapa en un `<iframe srcdoc>` del mismo archivo, coordinados con `postMessage`; dirección
 `#caso=sams&hora=08&tema=oscuro`). Cada mapa abre centrado en el incendio, con zoom para ver todos los sensores urbanos.
 - **Animación:** propia, en JavaScript dentro de un `MacroElement` de folium (no `TimestampedGeoJson`). Un cuadro por
@@ -227,7 +227,13 @@ pixeles; las temporadas de varios años se piden año por año porque juntas exc
 - **Reloj de la RUOA (2026-12-05):** los minutos de oct-dic 2025 venían 1 h atrasados (constante, no horario de verano);
   la 1.05 los recorre +1 h (`DESFASE_MINUTOS_2025`). El tidy quedó con 36,388 horas. En Waldo's el viento a las 15 h es
   del E, ya no del S. Los archivos 2026 y REMAH tienen el reloj correcto.
-- **Pendiente:** la página de GitHub Pages.
+- **GitHub Pages (2026-12-05):** se publica desde `main` → `/docs` (`docs/.nojekyll`).
+  - `docs/index.html`: historia para ciudadanía, escrita a mano. Al hacer scroll, cada `.paso` (`data-caso`, `data-hora`)
+    manda `postMessage({hx: "ir"})` al mapa. **Sus cifras salen de la 4.01: si cambian los datos, hay que revisarlas.**
+  - `docs/mapa_incendios.html`: lo escribe la 4.01 (sección 5.1).
+  - Decisión de redacción: en Sam's, el aumento de las 08 h también aparece en sensores fuera de la nube (Cobach Reforma
+    +117 %, Panteón Yáñez +113 %), así que la señal clara del humo es la de las 05 h (Ley del Río +279 %, resto normal).
+  - Falta: activar Pages en Settings, enlaces a las notas de prensa y nombres del equipo.
 
 **DENUE automático (2026-11-18):** `notebooks/1.06-css-procesamiento-denue.ipynb` reemplaza al MCP.
 - **Descarga:** baja la descarga masiva de Sonora (`denue_26_csv.zip`, sin token) a `data/raw/inegi/denue/` y
