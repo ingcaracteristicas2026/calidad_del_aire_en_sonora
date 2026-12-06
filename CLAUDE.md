@@ -238,6 +238,12 @@ pixeles; las temporadas de varios años se piden año por año porque juntas exc
       abajo})`. `arriba` es el borde inferior medido del carrusel, así que el mapa se encuadra debajo de la tarjeta
       (antes, la tarjeta alta del giro tapaba el anillo).
     - En modo historia, la hora va abajo a la izquierda y se oculta la escala.
+    - **Desplazamiento en celular (2026-12-06):**
+      - `scroll-snap-type: y proximity` y `.paso { scroll-snap-stop: always }`: un deslizamiento avanza un solo paso.
+      - El mapa se mueve con `fitBounds` animado, no con `flyToBounds`, cuyo arco se veía como rebote.
+      - Mientras el mapa se mueve (`movestart` a `moveend`) no se redibujan el humo ni la flecha; antes quedaban
+        desfasados del incendio.
+      - `arriba` va en escalones de 40 px.
     - El giro está en dos tarjetas: las madrugadas vecinas (05 h) y la gráfica del mediodía (12 h).
     - El fondo `#efefef` es provisional, mientras el usuario elige una paleta.
     - **Reloj del aire animado (2026-12-06):** con JavaScript, la gráfica es un SVG que se queda fija y dibuja las dos

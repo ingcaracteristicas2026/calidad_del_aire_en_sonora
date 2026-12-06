@@ -19,7 +19,7 @@
   :root { --texto: #1d2329; --tenue: #5b6570; --linea: #e3e6ea; --fondo: #efefef; --fuego: #c0392b; --viento: #1f6fd1;
           --humo: #6b5a4a; --tarjeta: #fff; --verde: #2f7d32; }
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; scroll-snap-type: y proximity; }
   body { margin: 0; background: var(--fondo); color: var(--texto);
          font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   a { color: var(--viento); }
@@ -68,6 +68,8 @@
   .espacio { height: 20vh; height: 20svh; }
   .espacio.final { height: 50vh; height: 50svh; }
   .paso { height: 85vh; height: 85svh; }        /* en celular cada paso es solo distancia que recorrer */
+  /* cada deslizamiento se detiene en el paso siguiente, aunque el dedo lleve impulso */
+  .paso { scroll-snap-align: center; scroll-snap-stop: always; }
   .paso > .tarjeta { display: none; }
   /* Carrusel: una tarjeta fija arriba que cambia de contenido */
   .carrusel { position: absolute; z-index: 2; left: 10px; right: 10px; top: 10px; top: max(10px, env(safe-area-inset-top));
@@ -141,6 +143,7 @@
     .mapa iframe { pointer-events: auto; }
     .texto { grid-column: 1; grid-row: 1; margin-top: 0; padding: 0 32px 0 40px; pointer-events: auto; }
     .carrusel { display: none; }
+    html { scroll-snap-type: none; }
     .explorar { top: 10px; bottom: auto; }
     .espacio { height: 12vh; } .espacio.final { height: 35vh; }
     .paso { height: auto; min-height: 72vh; display: block; padding: 0; opacity: .35; transition: opacity .4s; }
@@ -564,7 +567,8 @@
   function enviar() {   // manda al mapa el caso, la hora y cuánto espacio tapa el carrusel
     if (!actual) return;
     var d = actual.dataset, hora = parseInt(d.hora, 10);
-    var arriba = escritorio() ? 0 : Math.round(carrusel.getBoundingClientRect().bottom + 6);
+    // en escalones de 40 px: tarjetas de alto parecido no mueven el mapa
+    var arriba = escritorio() ? 0 : Math.ceil((carrusel.getBoundingClientRect().bottom + 6) / 40) * 40;
     var msg = {hx: "ir", caso: d.caso, hora: hora, vista: d.vista, arriba: arriba, abajo: escritorio() ? 0 : 64};
     var clave = JSON.stringify(msg);
     if (clave === enviado) return;
