@@ -266,8 +266,10 @@ pixeles; las temporadas de varios años se piden año por año porque juntas exc
   - `docs/mapa_incendios.html`: lo escribe la 4.01 (sección 5.1).
   - **Guion de la historia web (2026-12-06, según `references/Taller_Storytelling_Datos.pptx.pdf`):**
     - Título provisional: «El recorrido invisible del humo: ¿Qué respiró Hermosillo tras dos grandes incendios?». La
-      frase central todavía no está decidida; por ahora el cierre usa la del artículo de Medium («Que no haya datos no
-      significa que el aire esté limpio»).
+      conclusión «Lo que no medimos también importa» (texto del usuario, 2026-12-06) va después de «Dos incendios, dos
+      finales» y cierra con el lema: «Que no haya datos no significa que nadie haya respirado ese humo. Y, sobre todo,
+      no significa que el aire estuviera limpio.» En la introducción, Sam's va «en Paseo del Río y Reforma, junto al
+      río»: el guion decía «al norte», pero está ~2 km al SO de Waldo's.
     - Orden: gancho (Waldo's y Sam's, en orden cronológico) → contexto con el **reloj del aire** → semáforo del aire → mapa: cómo leerlo → **Waldo's (caso 1)**
       → **Sam's (caso 2)** → giro → «dos finales» (Waldo's primero) → tres acciones y secciones plegables (método,
       «veces lo normal», límites, fuentes). Waldo's va primero por decisión del usuario (2026-12-06), en orden

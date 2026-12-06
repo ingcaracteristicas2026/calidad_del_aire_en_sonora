@@ -34,7 +34,7 @@
   .escena p { margin: 0 0 14px; font-size: 18px; }
   .escena .hora-escena { font-weight: 700; color: var(--fuego); }
   .recuerdo { font-size: 20px !important; line-height: 1.4; font-style: italic; color: #39424c; margin: 0 0 20px !important; }
-  .fichas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 8px; }
+  .fichas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 18px; }
   .ficha { background: var(--carbon); color: #fff; border-top: 4px solid var(--brasa); border-radius: 12px;
       padding: 12px 12px 14px; box-shadow: 0 4px 16px rgba(0,0,0,.25); }   /* carbón: el siniestro */
   .ficha .cuando { font-size: 12px; font-weight: 700; color: var(--brasa); text-transform: uppercase; letter-spacing: .04em; }
@@ -135,6 +135,8 @@
   .bloque .etiqueta { font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 4px; }
   .bloque.si { border-top: 5px solid var(--verde); } .bloque.si .etiqueta { color: var(--verde); }
   .bloque.no { border-top: 5px solid var(--fuego); } .bloque.no .etiqueta { color: var(--fuego); }
+  .conclusion p { margin: 0 0 14px; }
+  .conclusion .lema { margin: 26px 0 4px; }
   .lema { font-size: 27px; line-height: 1.2; font-weight: 800; letter-spacing: -.01em; margin: 6px 0 18px; }
   ol.acciones { padding-left: 22px; margin: 0; } ol.acciones li { margin-bottom: 10px; }
   details.seccion { border: 1px solid var(--linea); border-radius: 14px; background: var(--tarjeta); margin-bottom: 12px; }
@@ -195,6 +197,8 @@
   <div class="escena">
     <p class="recuerdo">«Ese día, en el Centro de Gobierno nos pidieron usar cubrebocas. Más allá de un kilómetro, la ciudad
     siguió como si nada.»</p>
+    <p>En menos de cuatro meses, dos incendios sacudieron Hermosillo. El primero ocurrió en Waldo's, en pleno Centro; el
+    segundo, en Sam's Club, en Paseo del Río y Reforma, junto al río.</p>
     <div class="fichas">
       <div class="ficha">
         <div class="cuando">1 nov 2025 · tarde</div>
@@ -209,6 +213,8 @@
         <div class="dato">8 horas de fuego</div>
       </div>
     </div>
+    <p class="tras-fichas">Pero mientras el fuego consumía ambos establecimientos, había otra pregunta que no era tan fácil
+    de responder: ¿hasta dónde llegó el humo y qué respiraron las personas que estaban en su camino?</p>
     <p class="pregunta-humo">¿A dónde se fue el humo?</p>
   </div>
 </header>
@@ -445,9 +451,21 @@
   <p>La diferencia no fue el tamaño del fuego. Fue tener, o no, un sensor cerca y encendido.</p>
 </section>
 
-<!-- 5. CIERRE -->
+<!-- 5. CIERRE (references/guion_web.md) -->
+<section class="cierre conclusion">
+  <h2>Lo que no medimos también importa</h2>
+  <p>En Sam's, el sensor más cercano registró un promedio de <b>31 µg/m³</b> de PM2.5, más del doble del límite diario
+  recomendado por la OMS (15 µg/m³). Fue el día con mayor contaminación registrado por un sensor durante todo ese
+  invierno.</p>
+  <p>En Waldo's, en cambio, ningún sensor captó el paso del humo. Pero nuestras simulaciones indican que la nube pasó
+  cerca de <b>10 hospitales y clínicas</b>, y <b>16 casas hogar y asilos</b>.</p>
+  <p>Dos incendios, dos realidades: en uno pudimos medir la contaminación; en el otro, solo reconstruir por dónde pudo
+  pasar.</p>
+  <p class="lema">Que no haya datos no significa que nadie haya respirado ese humo. Y, sobre todo, no significa que el
+  aire estuviera limpio.</p>
+</section>
+
 <section class="cierre">
-  <p class="lema">Que no haya datos no significa que el aire esté limpio.</p>
   <h3>¿Qué haría la diferencia?</h3>
   <ol class="acciones">
     <li><b>Mantener los sensores encendidos.</b> En Waldo's bastó un sensor apagado unos días para perder el incendio.</li>
