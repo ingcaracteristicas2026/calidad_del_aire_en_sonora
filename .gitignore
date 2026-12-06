@@ -224,5 +224,6 @@ references/Taller_Storytelling_Datos.pptx.pdf
 
 # Videos y material pesado del reel (no se publican ni se versionan)
 docs/reel/*.zip
+reports/reel/*.zip
 *.mp4
 *.mov
