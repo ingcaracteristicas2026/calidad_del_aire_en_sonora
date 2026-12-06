@@ -15,8 +15,8 @@
 | Llave | `tabla, codigo_scian, personal` (sin duplicados) |
 | Filas × columnas | 81 × 6 |
 | Tamaño | 0.0 MB |
-| SHA-256 del CSV | `13da562964a6aa8b69740d01cda3e299a8bc224e4ea35c2dd03708f976db6144` |
-| Diccionario generado | 2026-11-18 22:29 |
+| SHA-256 del CSV | `74856026945fcd5235899144e4f896e25d80e087f5029d3349cc4f821d76c692` |
+| Diccionario generado | 2026-12-05 21:14 |
 
 ## Columnas
 
@@ -27,7 +27,7 @@
 | 3 | `nivel` | texto | — | Nivel del código: sector, subsector o clase | 0.0 % | `sector` (44), `subsector` (22), `clase` (15) |
 | 4 | `nombre` | texto | — | Nombre del código SCIAN | 0.0 % | 57 valores distintos; los más frecuentes: `Industrias manufactureras`, `Transportes, correos y almacenamiento`, `Agricultura, cría y explotación de animales, aprovechamiento forestal, pesca y caza` |
 | 5 | `personal` | texto | — | Rango de personal ocupado, o `todos` | 0.0 % | `todos` (60), `0 a 5 personas` (3), `6 a 10 personas` (3), `11 a 30 personas` (3), `31 a 50 personas` (3), `51 a 100 personas` (3), `101 a 250 personas` (3), `251 y más personas` (3) |
-| 6 | `total` | entero | establecimientos | Número de establecimientos | 0.0 % | 0 a 11759 (mediana 59) |
+| 6 | `total` | entero | establecimientos | Número de establecimientos | 0.0 % | 0 a 11784 (mediana 59) |
 
 ## Notas de procesamiento
 

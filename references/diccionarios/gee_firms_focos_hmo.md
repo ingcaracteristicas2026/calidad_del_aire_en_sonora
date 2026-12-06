@@ -17,7 +17,7 @@
 | Periodo | 2000-11-09 00:00 a 2026-11-20 00:00 |
 | Tamaño | 6.8 MB |
 | SHA-256 del CSV | `31dd39f1523af9e4badeeb920349ae88d5994a7aea756686ad6dd3c377ed9c7c` |
-| Diccionario generado | 2026-11-20 08:25 |
+| Diccionario generado | 2026-12-05 21:14 |
 
 ## Columnas
 

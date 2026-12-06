@@ -17,7 +17,7 @@
 | Periodo | 2022-07-01 00:00 a 2026-11-15 16:00 |
 | Tamaño | 7.7 MB |
 | SHA-256 del CSV | `02ab7345f4c9c8906bcf05f80d5fafe6a31301275391b1248084256d3f925f12` |
-| Diccionario generado | 2026-11-20 08:25 |
+| Diccionario generado | 2026-12-05 21:14 |
 
 ## Columnas
 

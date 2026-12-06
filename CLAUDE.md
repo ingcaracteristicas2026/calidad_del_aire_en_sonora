@@ -72,7 +72,7 @@ de nuevo los crudos (el zip de REMAH lo comparte el equipo) y regenerar el tidy 
 - **requirements.txt:** se pasó de UTF-16 a UTF-8 y se le agregó `nbclient==0.11.0`.
 - **make en Windows:** `winget install ezwinports.make`.
 
-**Tidy de la RUOA (2026-11-18):** `data/processed/ruoa_meteorologia_hmo_tidy.csv`, con 36,389 horas (2022-07-01 a
+**Tidy de la RUOA (2026-11-18):** `data/processed/ruoa_meteorologia_hmo_tidy.csv`, con 36,388 horas (2022-07-01 a
 2026-09-25). Columnas: `Time, temperature, humidity, wind_speed, wind_speed_max, wind_dir, rain, pressure, radiation,
 origen, n_minutos, season, year_for_season, year_season`. Se lee con `utf-8-sig`. Decisiones:
 - **`Time` es el inicio de la hora, como en REMAH**, así que se une directo por `Time`. La parte horaria cruda viene
@@ -193,6 +193,36 @@ pixeles; las temporadas de varios años se piden año por año porque juntas exc
 - NO₂: la ciudad tiene de 1.4 a 1.6 veces el del anillo; el domingo baja 19 %. CO sin diferencia urbana.
 - Focos: ~11/año en la ciudad, 60 en el anillo y 367 en el resto del municipio (2001-2025), máximo en mayo-junio.
 - Viento: en invierno, el 21.4 % de las horas viene del noroeste (7.4 % en verano).
+
+**Historia de los incendios (2026-12-05):** `notebooks/4.01-css-historia-incendios-hmo.ipynb` cruza la 2.03 (vía
+`src/casos.py`), el DENUE, la RUOA, FIRMS y los perímetros del INEGI. Genera
+`reports/historia-incendios/mapa_animado_{sams,waldos}.html`.
+- **Animación:** propia, en JavaScript dentro de un `MacroElement` de folium (no `TimestampedGeoJson`). Un cuadro por
+  hora, 2 s cada uno (`PASO_MS`).
+- **Decisiones del usuario:**
+  - el viento sale **solo de la RUOA** (estación en la Universidad de Sonora, coordenadas exactas desconocidas); ERA5
+    no se usa;
+  - las direcciones van solo con **8 puntos cardinales** (N, NE, E, SE, S, SO, O, NO);
+  - los "perímetros" son los **anillos de 2 y 5 km** alrededor del incendio; no hay radio por sensor;
+  - "a favor del viento" = dentro del cono de ±22.5° y a 5 km o menos.
+- **Contenido del mapa:** sensores con su PM2.5 escrito y el color del Índice AIRE Y SALUD, brújula en el panel, cono
+  y flecha del viento, y los sensores aún no instalados casi transparentes.
+- **Enlace a una hora:** `#hora=HH`.
+- **Simulación de la nube de humo (`src/humo.py`, sección 4 de la 4.01):**
+  - bocanadas lagrangianas cada 10 min, movidas con el viento **por minuto** de la RUOA (2026: `RUOA_erno_2026_MM.csv`;
+    2025: `ruoa_complete_seasons` corregido +1 h);
+  - dispersión urbana de Briggs con estabilidad Pasquill-Turner (viento y elevación solar, cielo despejado);
+  - 100 miembros Monte Carlo (dirección AR(1) con la σθ de Yamartino, rapidez lognormal); contornos de P ≥ 5 % (zona
+    del 95 %) y P ≥ 50 %;
+  - no da concentraciones; **duración según notas de prensa** (tiempo hasta controlarlo): Sam's 8 h, Waldo's 3.5 h
+    (`DURACION_H`; la 4.5 compara 2, 3, 5 y 8 h). Con 8 h la nube explica el máximo de Ley del Río a las 08 h (P = 0.84).
+  - El mapa animado empieza `PREAMBULO_H` = 2 h antes del incendio y llega a las 23 h.
+  - 100 miembros tardan ~21 s (8 h, Sam's); 1000 tardan ~280 s y ~2 GB, con áreas casi iguales (41.4 vs 42.3 km²).
+  - Estación RUOA: 29.0814, −110.9706 (del encabezado del archivo 2026).
+- **Reloj de la RUOA (2026-12-05):** los minutos de oct-dic 2025 venían 1 h atrasados (constante, no horario de verano);
+  la 1.05 los recorre +1 h (`DESFASE_MINUTOS_2025`). El tidy quedó con 36,388 horas. En Waldo's el viento a las 15 h es
+  del E, ya no del S. Los archivos 2026 y REMAH tienen el reloj correcto.
+- **Pendiente:** la página de GitHub Pages.
 
 **DENUE automático (2026-11-18):** `notebooks/1.06-css-procesamiento-denue.ipynb` reemplaza al MCP.
 - **Descarga:** baja la descarga masiva de Sonora (`denue_26_csv.zip`, sin token) a `data/raw/inegi/denue/` y
