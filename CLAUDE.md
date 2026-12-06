@@ -196,7 +196,9 @@ pixeles; las temporadas de varios años se piden año por año porque juntas exc
 
 **Historia de los incendios (2026-12-05):** `notebooks/4.01-css-historia-incendios-hmo.ipynb` cruza la 2.03 (vía
 `src/casos.py`), el DENUE, la RUOA, FIRMS y los perímetros del INEGI. Genera
-`reports/historia-incendios/mapa_animado_{sams,waldos}.html`.
+`reports/historia-incendios/mapa_incendios.html`: una sola página con pestañas Waldo's y Sam's
+(cada mapa en un `<iframe srcdoc>` del mismo archivo, coordinados con `postMessage`; dirección
+`#caso=sams&hora=08&tema=oscuro`). Cada mapa abre centrado en el incendio, con zoom para ver todos los sensores urbanos.
 - **Animación:** propia, en JavaScript dentro de un `MacroElement` de folium (no `TimestampedGeoJson`). Un cuadro por
   hora, 2 s cada uno (`PASO_MS`).
 - **Decisiones del usuario:**
@@ -207,7 +209,10 @@ pixeles; las temporadas de varios años se piden año por año porque juntas exc
   - "a favor del viento" = dentro del cono de ±22.5° y a 5 km o menos.
 - **Contenido del mapa:** sensores con su PM2.5 escrito y el color del Índice AIRE Y SALUD, brújula en el panel, cono
   y flecha del viento, y los sensores aún no instalados casi transparentes.
-- **Enlace a una hora:** `#hora=HH`.
+- **Enlace:** `#caso=…&hora=HH`; `&tema=oscuro` abre en modo oscuro (por omisión, claro).
+- **Interfaz (2026-12-05):** leyenda cerrada por omisión (botón ⓘ Leyenda), panel semitransparente y plegable,
+  botones de humo y de modo oscuro en la barra de controles; el modo oscuro usa Esri World_Dark_Gray_Base.
+  Transiciones suaves: fundido de la nube entre cuadros, flecha del viento (azul) interpolada en JS, texto atenuado.
 - **Simulación de la nube de humo (`src/humo.py`, sección 4 de la 4.01):**
   - bocanadas lagrangianas cada 10 min, movidas con el viento **por minuto** de la RUOA (2026: `RUOA_erno_2026_MM.csv`;
     2025: `ruoa_complete_seasons` corregido +1 h);
