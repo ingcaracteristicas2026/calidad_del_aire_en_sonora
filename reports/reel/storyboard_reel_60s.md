@@ -82,6 +82,26 @@ Voz en off: unas 120 palabras en total (≈ 2.3 palabras por segundo, ritmo paus
 
 Todo sale de la página publicada; no hay que dibujar nada a mano.
 
+**Tomas del mapa (escenas 1, 4, 6 y 7): `docs/reel/tomas.html`.** La página reproduce cada toma sola, con el mapa
+encuadrado dentro de la zona segura del reel (13 % libre arriba y 18 % abajo, marcados con rayas rojas antes de grabar).
+
+1. Abrir en el teléfono `https://ingcaracteristicas2026.github.io/calidad_del_aire_en_sonora/reel/tomas.html`.
+2. Elegir la toma, iniciar la grabadora de pantalla del teléfono y pulsar «● Grabar».
+3. Los controles se ocultan, el mapa espera 2 s y reproduce la secuencia; al terminar vuelve el panel.
+4. Detener la grabación y recortar en el editor el inicio y el final.
+
+| Toma | Escena | Secuencia | Duración |
+|---|---|---|---|
+| 1 | Sam's de noche | 3:00, modo oscuro, fija | 6 s |
+| 4 | Sam's | de las 3:00 a las 11:00, una hora cada 0.9 s | ≈ 10 s |
+| 6 | Waldo's | 15:00 → 16:00 → 17:00, se queda sobre Panteón Yáñez | ≈ 8 s |
+| 7 | Waldo's | 17:00 fija, para poner los íconos de hospitales y asilos | 10 s |
+
+La hora del mapa queda abajo, dentro de la franja que tapan los botones de la plataforma: conviene repetirla en grande
+como texto en el editor (por ejemplo, «3:00 a.m.» → «11:00 a.m.» en la escena 4).
+
+Otras tomas:
+
 | Escena | Material | Cómo |
 |---|---|---|
 | 1, 4 | Mapa de Sam's | Abrir `mapa_incendios.html#historia&caso=sams&hora=03&tema=oscuro` (escena 1) o `…&hora=03` en modo claro (escena 4) en una ventana de 1080 × 1920 y grabar la pantalla. El modo historia oculta botones y paneles. |
