@@ -291,8 +291,18 @@ pixeles; las temporadas de varios años se piden año por año porque juntas exc
         el 26.1 % de los días-sensor pasa de 15 (otoño 2025: 10.4 %).
       - Horas en «Mala» en Ley del Río: 3 el 11, 2 el 12 y 6 el 13. El semáforo (NowCast de 12 h) casi no distingue
         el incendio. `ias_nivel` va de 0 (Buena) a 4.
-    - Las tarjetas de inicio de cada caso (`.capitulo`) son naranjas (`--capitulo: #c2410c`) con letras blancas; las
-      demás anteponen el caso a la hora («Waldo's · 5:00 p.m.»).
+    - Las tarjetas de inicio de cada caso (`.capitulo`) son oscuras, como el humo del siniestro: `--capitulo: #211c19`,
+      letras blancas, borde superior y etiqueta del caso en color brasa (`--brasa: #ff8a4c`). Las demás anteponen el
+      caso a la hora («Waldo's · 5:00 p.m.»).
+    - **Lugares sensibles bajo el humo (sección 4.6 de la 4.01, 2026-12-06):** DENUE dentro de la zona más probable
+      (probabilidad máxima del día ≥ 0.5).
+      - Waldo's: 10 hospitales y clínicas (IMSS No. 2, Hospital San Benito…), 16 asilos y casas de asistencia y 7
+        guarderías; las escuelas no se cuentan (sábado por la tarde).
+      - Sam's: 29 escuelas y 5 guarderías en horario de clases (7 a 14 h) y 5 hospitales en el día; el Hospital
+        General del Estado está en el límite (0.53).
+      - Las frases van en la última tarjeta de Waldo's y en «Sam's · el día completo».
+      - Decisión: el análisis industria–calidad del aire del DENUE **no** entra en la historia, porque no es
+        concluyente y una capa de industrias sugeriría causalidad.
     - Tres visualizaciones: `fig_web_reloj_aire` (mediana horaria de invierno frente a verano), el mapa animado y
       `fig_web_dia_sin_limpiar` (Ley del Río de 11 a 14 h, del 8 al 16 de febrero). Se generan con
       `python -m src.plots --solo-web`, que las copia a `docs/figuras/`.

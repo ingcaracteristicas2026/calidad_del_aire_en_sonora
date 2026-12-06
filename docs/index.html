@@ -17,7 +17,7 @@
 -->
 <style>
   :root { --texto: #1d2329; --tenue: #5b6570; --linea: #e3e6ea; --fondo: #efefef; --fuego: #c0392b; --viento: #1f6fd1;
-          --humo: #6b5a4a; --capitulo: #c2410c; --tarjeta: #fff; --verde: #2f7d32; }
+          --humo: #6b5a4a; --capitulo: #211c19; --brasa: #ff8a4c; --tarjeta: #fff; --verde: #2f7d32; }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; scroll-snap-type: y proximity; }
   body { margin: 0; background: var(--fondo); color: var(--texto);
@@ -107,12 +107,13 @@
   .tarjeta p { margin: 0 0 10px; }
   .tarjeta p:last-child { margin-bottom: 0; }
   .tarjeta figure { margin: 10px 0 8px; padding: 0; border: 0; }
-  /* Inicio de cada caso: tarjeta naranja con letras blancas, para que se distinga de las demás */
-  .capitulo .tarjeta, .pista .tarjeta.capitulo { background: var(--capitulo); color: #fff; }
+  /* Inicio de cada caso: tarjeta oscura (el humo del siniestro) con letras blancas y un borde de brasa */
+  .capitulo .tarjeta, .pista .tarjeta.capitulo { background: var(--capitulo); color: #fff;
+      border-top: 4px solid var(--brasa); box-shadow: 0 4px 18px rgba(0,0,0,.35); }
   .capitulo .tarjeta .hora, .tarjeta.capitulo .hora { color: #fff; }
   .capitulo .tarjeta b, .tarjeta.capitulo b { color: #fff; }
   .caso { font-size: 13px; color: var(--tenue); margin-bottom: 2px; }
-  .capitulo .caso, .tarjeta.capitulo .caso { color: #fff; font-size: 14px; font-weight: 800; letter-spacing: .08em;
+  .capitulo .caso, .tarjeta.capitulo .caso { color: var(--brasa); font-size: 14px; font-weight: 800; letter-spacing: .08em;
       text-transform: uppercase; }
   .giro .tarjeta, .tarjeta.giro { border-top: 5px solid var(--texto); }
   .giro .hora, .tarjeta.giro .hora { color: var(--texto); }
@@ -338,6 +339,8 @@
         <h2>El humo se va sin que nadie lo mida</h2>
         <p><b>Ningún sensor encendido quedó en su camino.</b> Ese día, ninguno pasó del promedio de 15 µg/m³ que
         recomienda la OMS. Pero el humo pasó por donde nadie estaba midiendo.</p>
+        <p>Por donde probablemente pasó había <b>10 hospitales y clínicas</b>, como el IMSS No. 2 y el Hospital San
+        Benito, y <b>16 casas hogar y asilos</b>.</p>
       </div>
     </section>
 
@@ -413,6 +416,8 @@
         <h2>El doble de lo que recomienda la OMS</h2>
         <p>En promedio, Ley del Río marcó <span class="alto">31 µg/m³</span> ese día. Ningún sensor de la ciudad tuvo un día
         peor en todo el invierno.</p>
+        <p>Esa mañana, el humo pasó probablemente sobre <b>29 escuelas</b> en horario de clases y <b>5 hospitales</b>,
+        entre ellos el Hospital General del Estado.</p>
         <details class="mas"><summary>¿Y el resto de la ciudad?</summary>
           Solo 2 de 12 sensores pasaron de 15 ese día. El 5 de febrero, sin incendio, fueron 7: en invierno pasar de 15 es
           común (pasa en 1 de cada 4 días por sensor). Y el semáforo oficial, que promedia 12 horas, marcó "Mala" en Ley del
@@ -487,6 +492,9 @@
         Sam's y 3 y media en Waldo's), pero el humo no salió con la misma fuerza todo ese tiempo.</li>
         <li><b>Pocos sensores.</b> Midieron 7 sensores el día de Waldo's y 12 el de Sam's. Los resultados son una
         exploración, no una prueba definitiva.</li>
+        <li><b>Lugares bajo el humo.</b> Contamos escuelas, guarderías, hospitales y asilos del directorio de negocios
+        del INEGI (DENUE) en la zona donde al menos la mitad de las simulaciones pusieron humo. Es una estimación: no
+        sabemos cuánto humo llegó a cada lugar.</li>
         <li><b>Sin foto desde el espacio.</b> El sistema de la NASA que detecta incendios con satélites no registró
         ninguno de los dos.</li>
       </ul>
