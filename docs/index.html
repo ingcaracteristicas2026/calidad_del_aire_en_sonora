@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿A dónde se fue el humo? Dos incendios en Hermosillo</title>
+<meta name="description" content="Qué registraron los sensores de calidad del aire de Hermosillo durante los incendios de Waldo's (noviembre de 2025) y Sam's (febrero de 2026), con el viento medido y una simulación de la nube de humo.">
+<!--
+  Las cifras de esta página salen de notebooks/4.01-css-historia-incendios-hmo.ipynb (tidy de REMAH, RUOA y DENUE).
+  Están escritas a mano: si cambian los datos o los supuestos de la libreta, hay que revisarlas.
+-->
+<style>
+  :root { --texto: #1d2329; --tenue: #5b6570; --linea: #e3e6ea; --fondo: #fbfbfa; --fuego: #c0392b; --viento: #1f6fd1;
+          --humo: #6b5a4a; --tarjeta: #fff; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--viento); }
+  .cifra { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .alto { color: var(--fuego); }
+  .bajo { color: #2f7d32; }
+
+  /* Portada */
+  header.portada { max-width: 860px; margin: 0 auto; padding: 72px 24px 40px; }
+  .antetitulo { text-transform: uppercase; letter-spacing: .08em; font-size: 13px; color: var(--fuego); font-weight: 700; }
+  h1 { font-size: clamp(32px, 5vw, 50px); line-height: 1.1; margin: 10px 0 18px; letter-spacing: -.01em; }
+  .entrada { font-size: 20px; color: #39424c; max-width: 720px; }
+  .datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 32px 0 8px; }
+  .dato { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 12px; padding: 14px 16px; }
+  .dato b { display: block; font-size: 28px; line-height: 1.15; }
+  .dato span { font-size: 14px; color: var(--tenue); }
+  .bajar { display: inline-block; margin-top: 26px; font-size: 15px; color: var(--tenue); text-decoration: none; }
+
+  /* Historia con mapa fijo */
+  .historia { display: grid; grid-template-columns: minmax(340px, 440px) 1fr; gap: 0; border-top: 1px solid var(--linea); }
+  .texto { padding: 8vh 32px 30vh 40px; }
+  .mapa { position: sticky; top: 0; height: 100vh; border-left: 1px solid var(--linea); background: #e8eaed; }
+  .mapa iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .mapa .abrir { position: absolute; right: 12px; bottom: 76px; z-index: 5; font-size: 12.5px; background: rgba(255,255,255,.9);
+      padding: 4px 10px; border-radius: 999px; text-decoration: none; box-shadow: 0 1px 6px rgba(0,0,0,.2); }
+  .paso { min-height: 62vh; padding: 22px 0; opacity: .38; transition: opacity .4s; }
+  .paso.activo { opacity: 1; }
+  .paso .hora { font-size: 13px; font-weight: 700; color: var(--fuego); letter-spacing: .04em; text-transform: uppercase; }
+  .paso h2 { font-size: 27px; line-height: 1.2; margin: 6px 0 12px; }
+  .paso h3 { font-size: 21px; line-height: 1.25; margin: 4px 0 10px; }
+  .paso p { margin: 0 0 12px; }
+  .capitulo { border-top: 3px solid var(--texto); padding-top: 18px; margin-top: 8vh; }
+  .capitulo:first-child { margin-top: 0; }
+  .nota { font-size: 14.5px; color: var(--tenue); border-left: 3px solid var(--linea); padding-left: 12px; }
+  .ver { display: inline-block; font-size: 14px; border: 1px solid var(--linea); border-radius: 999px; padding: 3px 12px;
+      background: var(--tarjeta); color: var(--texto); cursor: pointer; font-family: inherit; }
+  .ver:hover { border-color: var(--tenue); }
+  .solo-movil { display: none; }
+  .leyenda-mini { display: grid; gap: 6px; font-size: 15px; margin: 12px 0; }
+  .leyenda-mini i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #2b2f33;
+      vertical-align: -2px; margin-right: 8px; }
+
+  /* Secciones finales */
+  section.cierre { max-width: 860px; margin: 0 auto; padding: 56px 24px; }
+  section.cierre + section.cierre { border-top: 1px solid var(--linea); }
+  section.cierre h2 { font-size: 28px; margin: 0 0 14px; }
+  .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }
+  .tarjeta { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 12px; padding: 18px 20px; }
+  .tarjeta h3 { margin: 0 0 8px; font-size: 18px; }
+  ul { padding-left: 22px; } li { margin-bottom: 6px; }
+  footer { max-width: 860px; margin: 0 auto; padding: 32px 24px 64px; font-size: 14px; color: var(--tenue);
+      border-top: 1px solid var(--linea); }
+
+  @media (max-width: 900px) {
+    body { font-size: 16px; }
+    .historia { display: flex; flex-direction: column; }
+    .mapa { order: -1; height: 55vh; border-left: 0; border-bottom: 1px solid var(--linea); z-index: 2; }
+    .solo-escritorio { display: none; } .solo-movil { display: inline; }
+    .texto { padding: 4vh 20px 20vh; }
+    .paso { min-height: 45vh; background: var(--fondo); }
+  }
+</style>
+</head>
+<body>
+
+<header class="portada">
+  <div class="antetitulo">Calidad del aire en Hermosillo</div>
+  <h1>¿A dónde se fue el humo?</h1>
+  <p class="entrada">Dos incendios en tiendas de autoservicio, uno en el centro y otro junto al río, soltaron humo sobre
+  Hermosillo. Juntamos lo que midieron los sensores ciudadanos de calidad del aire, el viento de la estación de la
+  Universidad de Sonora y una simulación de la nube para responder una pregunta sencilla: <b>¿la red de sensores
+  alcanzó a ver el humo?</b></p>
+  <div class="datos">
+    <div class="dato"><b>2</b><span>incendios: Waldo's (centro, nov-2025) y Sam's (Proyecto Río Sonora, feb-2026)</span></div>
+    <div class="dato"><b class="alto">+279 %</b><span>sobre lo habitual en el sensor Ley del Río, dos horas después del incendio de Sam's</span></div>
+    <div class="dato"><b>0</b><span>sensores funcionando en el camino del humo de Waldo's</span></div>
+    <div class="dato"><b>100</b><span>simulaciones de la nube por caso, con el viento medido minuto a minuto</span></div>
+  </div>
+  <a class="bajar" href="#historia">Baja para recorrer la historia ↓</a>
+</header>
+
+<main class="historia" id="historia">
+  <div class="texto">
+
+    <section class="paso capitulo" data-caso="waldos" data-hora="13">
+      <div class="hora">Antes de empezar</div>
+      <h2>Cómo leer el mapa</h2>
+      <p><span class="solo-escritorio">A la derecha</span><span class="solo-movil">Arriba</span> está el mapa de cada incendio, hora por hora. Mientras bajas, el mapa salta al momento que se
+      cuenta en el texto. También puedes usarlo por tu cuenta: reproducir, mover la barra de tiempo o cambiar de incendio
+      con las pestañas de arriba.</p>
+      <div class="leyenda-mini">
+        <div><i style="background:#ffff00"></i>Cada círculo es un sensor. El <b>número</b> es la PM2.5 de esa hora
+          (partículas finas, en µg/m³) y el <b>color</b>, el Índice AIRE Y SALUD de la norma mexicana.</div>
+        <div><i style="background:#fff;border-style:dashed"></i>Un círculo vacío es un sensor que no reportó esa hora.</div>
+        <div><i style="background:var(--viento);border-color:var(--viento);border-radius:2px;height:4px;width:18px;vertical-align:3px"></i>La
+          flecha azul indica hacia dónde iba el aire, según la estación de la Universidad de Sonora.</div>
+        <div><i style="background:var(--humo);opacity:.45;border-radius:3px"></i>La mancha café es la nube de humo simulada.</div>
+        <div><i style="background:#fff;border:2px dashed var(--fuego)"></i>Los anillos marcan 2 y 5 km alrededor del incendio.</div>
+      </div>
+      <p class="nota">"Sobre lo habitual" compara cada lectura con lo que ese mismo sensor suele marcar a esa misma hora
+      del día, en las cuatro semanas previas al incendio.</p>
+    </section>
+
+    <section class="paso capitulo" data-caso="waldos" data-hora="13">
+      <div class="hora">Waldo's · sábado 1 de noviembre de 2025</div>
+      <h2>Una tarde tranquila en el centro</h2>
+      <p>A la una de la tarde el aire del centro estaba limpio. Los sensores funcionando más cerca, Cobach Reforma
+      (3.5 km) y UES (4.6 km), marcaban <span class="cifra">4 a 6 µg/m³</span>, un nivel bueno.</p>
+      <p>El problema: los sensores más cercanos a la tienda no estaban midiendo. Panteón Yáñez (2.7 km) estuvo apagado
+      del 31 de octubre al 4 de noviembre, y Mariachi (1 km) todavía no se instalaba: empezó a medir en enero de 2026.</p>
+    </section>
+
+    <section class="paso" data-caso="waldos" data-hora="15">
+      <div class="hora">15:03 · empieza el incendio</div>
+      <h3>Viento débil del este: el humo sale hacia el oeste</h3>
+      <p>Cuando empezó el incendio, el viento venía del <b>este</b> a apenas <span class="cifra">1.1 m/s</span>, casi en
+      calma. La nube simulada se queda cerca de la tienda y se mueve despacio hacia el oeste.</p>
+      <p class="nota">Según notas de prensa, controlar el incendio tomó alrededor de 3 horas y media. La simulación supone
+      que salió humo todo ese tiempo.</p>
+    </section>
+
+    <section class="paso" data-caso="waldos" data-hora="17">
+      <div class="hora">16:00 a 18:00</div>
+      <h3>El viento gira y empuja el humo hacia el norte</h3>
+      <p>Desde las cuatro de la tarde el viento vino del <b>sur</b> y la nube avanzó hacia el norte. A las 17:00, la
+      simulación pone a Panteón Yáñez dentro de la nube en <span class="cifra">más de la mitad</span> de los escenarios.
+      Pero ese sensor estaba apagado.</p>
+      <p>Cobach Reforma y UES, fuera de la nube, siguieron en niveles buenos (<span class="cifra">4 a 7 µg/m³</span>).</p>
+    </section>
+
+    <section class="paso" data-caso="waldos" data-hora="19">
+      <div class="hora">Hacia las 19:50</div>
+      <h3>La nube se disipa sin que ningún sensor la registre</h3>
+      <p>En la simulación, el humo se diluye antes de las ocho de la noche. <b>Ningún sensor que estuviera funcionando
+      quedó en su camino.</b> No es que el humo no existiera: la red no tenía ojos en esa parte de la ciudad ese día.</p>
+      <p class="nota">A las 23:00 subieron Cobach Reforma (<span class="cifra">+121 %</span>) y UES
+      (<span class="cifra">+92 %</span>). Con la duración reportada, la nube simulada no llega hasta ahí; solo si el
+      incendio hubiera soltado humo durante 8 horas los habría rozado, con 10 % de probabilidad. No podemos atribuir esa
+      subida al incendio.</p>
+    </section>
+
+    <section class="paso capitulo" data-caso="sams" data-hora="3">
+      <div class="hora">Sam's · jueves 12 de febrero de 2026</div>
+      <h2>Madrugada fría y aire quieto</h2>
+      <p>El incendio empezó a las <b>03:30</b>, junto al río. A esa hora el viento venía del sureste y luego del este, a
+      apenas <span class="cifra">0.9 a 1.6 m/s</span>, y el aire estaba muy estable: en las madrugadas frías el humo casi no
+      sube ni se mezcla, así que viaja pegado al suelo y en una franja angosta.</p>
+      <p>Esta vez sí había un sensor muy cerca: <b>Ley del Río</b>, a 400 metros de la tienda, justo hacia donde iba el
+      viento.</p>
+      <p class="nota">Según notas de prensa, controlar este incendio tomó alrededor de 8 horas.</p>
+    </section>
+
+    <section class="paso" data-caso="sams" data-hora="5">
+      <div class="hora">05:00</div>
+      <h3>Ley del Río se dispara; el resto de la ciudad, normal</h3>
+      <p>Ley del Río marcó <span class="cifra alto">55 µg/m³</span>, <span class="cifra alto">+279 %</span> sobre lo
+      habitual para esa hora. Al mismo tiempo, los sensores fuera de la nube estaban normales o por debajo de lo
+      habitual: Cobach Reforma <span class="cifra bajo">−44 %</span> y Mariachi <span class="cifra bajo">−8 %</span>.</p>
+      <p>La simulación coincide: pone a Ley del Río dentro de la nube en <span class="cifra">2 de cada 3</span>
+      escenarios. <b>Es la huella más clara del humo en todo el análisis.</b></p>
+    </section>
+
+    <section class="paso" data-caso="sams" data-hora="8">
+      <div class="hora">08:00</div>
+      <h3>El máximo del día en Ley del Río</h3>
+      <p>Con el incendio todavía activo, Ley del Río llegó a <span class="cifra alto">64 µg/m³</span>
+      (<span class="cifra alto">+313 %</span>) y su índice pasó a <b>Mala</b>. La simulación lo pone dentro de la nube en
+      <span class="cifra">84 %</span> de los escenarios.</p>
+      <p>Pero a esta hora también subieron sensores fuera de la nube, como Cobach Reforma (<span class="cifra">+117 %</span>)
+      y Panteón Yáñez (<span class="cifra">+113 %</span>). Parte del aumento de la mañana fue de toda la ciudad, no solo del
+      incendio.</p>
+    </section>
+
+    <section class="paso" data-caso="sams" data-hora="11">
+      <div class="hora">11:00</div>
+      <h3>El viento da la vuelta</h3>
+      <p>A media mañana el viento giró y empezó a venir del <b>suroeste</b>. Con el sol, el aire se mezcla mucho más y el
+      humo se diluye en uno o dos kilómetros. Después de las 11:30, en la simulación, la nube ya no se distingue.</p>
+    </section>
+
+    <section class="paso" data-caso="sams" data-hora="14">
+      <div class="hora">Por la tarde</div>
+      <h3>Mariachi sube, pero la nube no llegó ahí</h3>
+      <p>Por la tarde Mariachi, al noreste, quedó a favor del viento y subió hasta <span class="cifra">+100 %</span>. Sin
+      embargo, en ninguno de los 100 escenarios la nube lo alcanzó ni con 5 % de probabilidad. Lo más probable es que esa
+      subida tenga otra causa.</p>
+      <p class="nota">Estar a favor del viento no basta: con el aire de la tarde, el humo se habría diluido mucho antes de
+      llegar.</p>
+    </section>
+
+  </div>
+  <div class="mapa">
+    <iframe id="mapa" src="mapa_incendios.html#caso=waldos&amp;hora=13" title="Mapa animado de los incendios de Waldo's y Sam's"></iframe>
+    <a class="abrir" href="mapa_incendios.html" target="_blank" rel="noopener">Abrir el mapa en pantalla completa ↗</a>
+  </div>
+</main>
+
+<section class="cierre">
+  <h2>Lo que nos dicen los dos incendios</h2>
+  <div class="dos">
+    <div class="tarjeta">
+      <h3>Cuando hay un sensor cerca, el humo se ve</h3>
+      <p>En Sam's, Ley del Río registró el humo horas antes de que el resto de la ciudad cambiara. Las horas en que la
+      simulación pone el sensor dentro de la nube fueron las de mayor exceso sobre lo habitual
+      (mediana <span class="cifra">+296 %</span>, frente a <span class="cifra">+5 %</span> del resto).</p>
+    </div>
+    <div class="tarjeta">
+      <h3>Pero la red tiene huecos</h3>
+      <p>En Waldo's, el humo pasó por donde no había sensores funcionando. Un sensor apagado unos días o uno que aún no se
+      instala basta para que un evento así pase sin registro. Mantener los sensores encendidos y cubrir zonas con
+      actividad comercial e industrial hace la diferencia.</p>
+    </div>
+  </div>
+</section>
+
+<section class="cierre">
+  <h2>Cómo simulamos la nube</h2>
+  <p>Mientras dura el incendio, cada 10 minutos sale una "bocanada" de humo. El viento medido cada minuto en la estación
+  de la Universidad de Sonora la va moviendo, y la bocanada se abre más o menos según qué tan revuelto esté el aire:
+  poco en las madrugadas frías y mucho a mediodía. Cuando el humo ya está muy diluido, deja de dibujarse.</p>
+  <p>Como el viento de una sola estación no es igual en toda la ciudad, repetimos la simulación <b>100 veces</b>
+  cambiando un poco la dirección y la rapidez del viento. La <b>zona clara</b> del mapa es donde el humo apareció en al
+  menos 5 de cada 100 escenarios (ahí estuvo el humo con 95 % de confianza); la <b>zona oscura</b>, donde apareció en al
+  menos la mitad; y la línea punteada es la nube con el viento tal como se midió.</p>
+  <div class="dos" style="margin-top:20px">
+    <div class="tarjeta">
+      <h3>Lo que la simulación sí dice</h3>
+      <ul>
+        <li>Por dónde pasó probablemente el humo, hora por hora.</li>
+        <li>Qué sensores pudieron recibirlo y cuáles no.</li>
+      </ul>
+    </div>
+    <div class="tarjeta">
+      <h3>Lo que no dice</h3>
+      <ul>
+        <li>Cuánto humo había: no se conoce cuánto emitió cada incendio.</li>
+        <li>El efecto de calles y edificios: el viento es el de una sola estación.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="cierre">
+  <h2>Límites de este análisis</h2>
+  <ul>
+    <li><b>Duración del incendio.</b> Usamos el tiempo que, según notas de prensa, tomó controlar cada incendio
+    (8 h en Sam's y 3.5 h en Waldo's). "Controlado" no significa que haya salido humo todo ese tiempo con la misma fuerza.</li>
+    <li><b>Pocos sensores.</b> Reportaron 7 sensores el día de Waldo's y 11 el de Sam's (sin contar una serie duplicada),
+    así que no hay suficientes datos para pruebas estadísticas. Los resultados son exploratorios.</li>
+    <li><b>Satélites.</b> El sistema de detección de incendios de la NASA (FIRMS) no detectó ninguno de los dos
+    incendios, así que no hay una segunda medición de su tamaño.</li>
+  </ul>
+</section>
+
+<footer>
+  <p><b>Datos:</b> Red de Monitoreo Ambiental de Hermosillo (REMAH), lecturas horarias de PM2.5; Red Universitaria de
+  Observatorios Atmosféricos (RUOA, UNAM), estación Hermosillo en la Universidad de Sonora, viento por minuto; INEGI,
+  Directorio Estadístico Nacional de Unidades Económicas (DENUE) y Marco Geoestadístico; NASA FIRMS. Mapa base: Esri.</p>
+  <p><b>Índice AIRE Y SALUD:</b> NOM-172-SEMARNAT-2019, calculado con el promedio móvil NowCast de 12 horas.</p>
+  <p>Proyecto de la materia Ingeniería de Características, Maestría en Ciencia de Datos. Código y libretas en
+  <a href="https://github.com/ingcaracteristicas2026/calidad_del_aire_en_sonora">github.com/ingcaracteristicas2026/calidad_del_aire_en_sonora</a>
+  (análisis completo en <code>notebooks/4.01-css-historia-incendios-hmo.ipynb</code>).</p>
+</footer>
+
+<script>
+(function() {
+  // Al bajar por el texto, el mapa salta al caso y la hora de la sección que está a la vista
+  var mapa = document.getElementById("mapa"), actual = null;
+  var pasos = Array.prototype.slice.call(document.querySelectorAll(".paso"));
+  function ir(paso) {
+    var clave = paso.dataset.caso + "|" + paso.dataset.hora;
+    pasos.forEach(function(p) { p.classList.toggle("activo", p === paso); });
+    if (clave === actual) return;
+    actual = clave;
+    mapa.contentWindow.postMessage({hx: "ir", caso: paso.dataset.caso, hora: parseInt(paso.dataset.hora, 10)}, "*");
+  }
+  if ("IntersectionObserver" in window) {
+    var obs = new IntersectionObserver(function(entradas) {
+      entradas.forEach(function(e) { if (e.isIntersecting) ir(e.target); });
+    }, {rootMargin: "-45% 0px -45% 0px"});
+    pasos.forEach(function(p) { obs.observe(p); });
+  } else {
+    pasos.forEach(function(p) { p.classList.add("activo"); });
+  }
+})();
+</script>
+</body>
+</html>
