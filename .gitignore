@@ -218,3 +218,6 @@ cython_debug/
 *.nav
 *.snm
 *.vrb
+
+# Material del curso (no se publica)
+references/Taller_Storytelling_Datos.pptx.pdf

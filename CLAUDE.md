@@ -230,16 +230,21 @@ pixeles; las temporadas de varios años se piden año por año porque juntas exc
 - **GitHub Pages (2026-12-05):** se publica desde `main` → `/docs` (`docs/.nojekyll`).
   - `docs/index.html` (2026-12-06, **pensada primero para celular**): historia para ciudadanía, escrita a mano. En
     celular el mapa ocupa toda la pantalla (sin capturar gestos: `pointer-events: none`), siempre visible.
-    - **Carrusel (2026-12-06):** los `.paso` son solo espaciadores y una tarjeta fija arriba (`#carrusel`,
-      semitransparente con desenfoque) copia el texto del paso activo. Cambia deslizándose hacia los lados y lleva
-      puntos de avance.
+    - **Carrusel horizontal en celular (2026-12-06):** la sección del mapa mide una pantalla (`.historia`, 100svh) y
+      `.texto` se oculta. El script copia cada `.paso` a una tarjeta de `#pista` (scroll horizontal con
+      `scroll-snap-type: x mandatory` y `scroll-snap-stop: always`).
+      - Deslizar de lado avanza una tarjeta; deslizar hacia arriba o abajo sale de la sección (pidió el usuario: poder
+        saltarse la animación).
+      - Botones ‹ › y puntos (`#navegacion`) van debajo de la tarjeta activa; las vecinas solo asoman (150 px, atenuadas).
+      - La tarjeta activa es la más cercana al centro de la pista.
     - En escritorio (≥ 900 px) el texto va a la izquierda y el mapa a la derecha.
     - Cada paso (`data-caso`, `data-hora`, `data-vista` = `anillo` | `ciudad`) manda `postMessage({hx: "ir", arriba,
       abajo})`. `arriba` es el borde inferior medido del carrusel, así que el mapa se encuadra debajo de la tarjeta
       (antes, la tarjeta alta del giro tapaba el anillo).
     - En modo historia, la hora va abajo a la izquierda y se oculta la escala.
     - **Desplazamiento en celular (2026-12-06):**
-      - `scroll-snap-type: y proximity` y `.paso { scroll-snap-stop: always }`: un deslizamiento avanza un solo paso.
+      - El snap vertical por paso se quitó: aun con `scroll-snap-stop` se saltaba pasos con un deslizamiento fuerte.
+        Solo queda `scroll-snap-align: start` en `.historia`, con `proximity`.
       - El mapa se mueve con `fitBounds` animado, no con `flyToBounds`, cuyo arco se veía como rebote.
       - Mientras el mapa se mueve (`movestart` a `moveend`) no se redibujan el humo ni la flecha; antes quedaban
         desfasados del incendio.

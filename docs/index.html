@@ -56,34 +56,36 @@
   .reloj .marca-sams { transition: opacity .4s; }
   .remate { font-size: 19px; font-weight: 700; border-left: 4px solid var(--fuego); padding-left: 14px; margin: 22px 0 0; }
 
-  /* ---------- Historia: mapa a pantalla completa y tarjetas encima ---------- */
-  .historia { position: relative; }
-  .mapa { position: sticky; top: 0; height: 100vh; height: 100svh; z-index: 0; background: #e8eaed; }
-  .mapa iframe { width: 100%; height: 100%; border: 0; display: block; pointer-events: none; }   /* el dedo baja la historia */
-  .explorar { position: absolute; top: 10px; right: 10px; top: max(10px, env(safe-area-inset-top)); z-index: 3;
+  /* ---------- Historia en celular: una pantalla con el mapa; las tarjetas se deslizan de lado ----------
+     Deslizar hacia arriba o abajo sale de la sección; deslizar de lado avanza la historia, una tarjeta a la vez. */
+  .historia { position: relative; height: 100vh; height: 100svh; scroll-snap-align: start; }
+  .mapa { position: relative; height: 100%; z-index: 0; background: #e8eaed; }
+  .mapa iframe { width: 100%; height: 100%; border: 0; display: block; pointer-events: none; }   /* el dedo mueve la página */
+  .explorar { position: absolute; right: 10px; bottom: 26px; bottom: max(26px, env(safe-area-inset-bottom)); z-index: 3;
       font: 600 13px system-ui, sans-serif; color: var(--texto); background: rgba(255,255,255,.94); text-decoration: none;
       padding: 8px 12px; border-radius: 999px; box-shadow: 0 2px 10px rgba(0,0,0,.2); }
-  .explorar { top: auto; bottom: 26px; bottom: max(26px, env(safe-area-inset-bottom)); }
-  .texto { position: relative; z-index: 1; margin-top: -100vh; margin-top: -100svh; pointer-events: none; }
-  .espacio { height: 20vh; height: 20svh; }
-  .espacio.final { height: 50vh; height: 50svh; }
-  .paso { height: 85vh; height: 85svh; }        /* en celular cada paso es solo distancia que recorrer */
-  /* cada deslizamiento se detiene en el paso siguiente, aunque el dedo lleve impulso */
-  .paso { scroll-snap-align: center; scroll-snap-stop: always; }
-  .paso > .tarjeta { display: none; }
-  /* Carrusel: una tarjeta fija arriba que cambia de contenido */
-  .carrusel { position: absolute; z-index: 2; left: 10px; right: 10px; top: 10px; top: max(10px, env(safe-area-inset-top));
-      max-width: 520px; margin: 0 auto; }
-  .carrusel .tarjeta { max-height: 58vh; max-height: 58svh; overflow-y: auto; background: rgba(255,255,255,.84);
+  .texto { display: none; }
+  .carrusel { position: absolute; z-index: 2; left: 0; right: 0; top: 10px; top: max(10px, env(safe-area-inset-top)); }
+  .pista { position: relative; display: flex; align-items: flex-start; gap: 10px; padding: 0 6%; overflow-x: auto;
+      overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .pista::-webkit-scrollbar { display: none; }
+  .pista .tarjeta { flex: 0 0 88%; max-width: 520px; scroll-snap-align: center; scroll-snap-stop: always;
+      max-height: 58vh; max-height: 58svh; overflow-y: auto; background: rgba(255,255,255,.86);
       -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 3px 14px rgba(0,0,0,.14);
-      transition: opacity .3s ease, transform .3s ease; }
-  .carrusel .tarjeta.sale { opacity: 0; transform: translateX(-28px); }
-  .carrusel .tarjeta.entra { opacity: 0; transform: translateX(28px); transition: none; }
-  .carrusel figure img { max-height: 30vh; max-height: 30svh; width: auto; margin: 0 auto; }
-  .puntos { display: flex; justify-content: center; gap: 5px; margin-top: 7px; }
+      opacity: .55; transition: opacity .3s; }
+  .pista .tarjeta:not(.activa) { max-height: 150px; overflow: hidden; }   /* las vecinas solo asoman */
+  .pista .tarjeta.activa { opacity: 1; }
+  .pista figure img { max-height: 30vh; max-height: 30svh; width: auto; margin: 0 auto; }
+  .navegacion { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: center;
+      gap: 10px; transition: top .25s ease; pointer-events: none; }
+  .navegacion button { pointer-events: auto; width: 34px; height: 34px; border-radius: 50%; border: 0; padding: 0;
+      background: rgba(255,255,255,.94); color: var(--texto); font: 700 18px/34px system-ui, sans-serif;
+      box-shadow: 0 2px 8px rgba(0,0,0,.18); cursor: pointer; }
+  .navegacion button:disabled { opacity: .35; cursor: default; }
+  .puntos { display: flex; gap: 5px; padding: 6px 8px; border-radius: 999px; background: rgba(255,255,255,.8); }
   .puntos span { width: 6px; height: 6px; border-radius: 3px; background: rgba(29,35,41,.3); transition: width .3s, background .3s; }
   .puntos span.activo { width: 18px; background: var(--texto); }
-  @media (prefers-reduced-motion: reduce) { .carrusel .tarjeta { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .pista .tarjeta, .navegacion { transition: none; } }
   .tarjeta { pointer-events: auto; width: 100%; border-radius: 16px; padding: 14px 16px 12px; }
   .tarjeta .hora { font-size: 12.5px; font-weight: 700; color: var(--fuego); letter-spacing: .05em; text-transform: uppercase; }
   .tarjeta h2 { font-size: 22px; line-height: 1.2; margin: 4px 0 8px; }
@@ -141,7 +143,9 @@
     .historia { display: grid; grid-template-columns: minmax(360px, 460px) 1fr; border-top: 1px solid var(--linea); }
     .mapa { grid-column: 2; grid-row: 1; border-left: 1px solid var(--linea); }
     .mapa iframe { pointer-events: auto; }
-    .texto { grid-column: 1; grid-row: 1; margin-top: 0; padding: 0 32px 0 40px; pointer-events: auto; }
+    .historia { height: auto; }
+    .mapa { position: sticky; top: 0; height: 100vh; }
+    .texto { display: block; grid-column: 1; grid-row: 1; margin-top: 0; padding: 0 32px 0 40px; }
     .carrusel { display: none; }
     html { scroll-snap-type: none; }
     .explorar { top: 10px; bottom: auto; }
@@ -217,7 +221,14 @@
 <main class="historia" id="historia">
   <div class="mapa">
     <iframe id="mapa" src="mapa_incendios.html#historia&amp;caso=sams&amp;hora=03" title="Mapa animado de los incendios de Sam's y Waldo's" tabindex="-1"></iframe>
-    <div class="carrusel" id="carrusel" aria-live="polite"><div class="tarjeta"></div><div class="puntos"></div></div>
+    <div class="carrusel" id="carrusel">
+      <div class="pista" id="pista" aria-live="polite"></div>
+      <div class="navegacion" id="navegacion">
+        <button type="button" id="anterior" aria-label="Tarjeta anterior">‹</button>
+        <div class="puntos"></div>
+        <button type="button" id="siguiente" aria-label="Tarjeta siguiente">›</button>
+      </div>
+    </div>
     <a class="explorar" id="explorar" href="mapa_incendios.html#caso=sams&amp;hora=03" target="_blank" rel="noopener" aria-label="Explorar el mapa completo">Explorar ↗</a>
   </div>
 
@@ -554,21 +565,44 @@
 </script>
 <script>
 (function() {
-  // Al bajar por la historia, el mapa salta al caso, la hora y el encuadre del paso que está a la vista.
-  // En celular, el texto del paso se muestra en el carrusel fijo de arriba y el mapa se encuadra debajo de él.
+  // Historia del mapa. Escritorio: el paso activo es el que cruza la mitad de la pantalla al bajar.
+  // Celular: las tarjetas se deslizan de lado dentro del carrusel y la activa es la que queda al centro.
+  // En ambos casos el mapa recibe el caso, la hora y el encuadre del paso.
   var mapa = document.getElementById("mapa"), explorar = document.getElementById("explorar");
-  var carrusel = document.getElementById("carrusel"), ficha = carrusel.querySelector(".tarjeta");
-  var puntos = carrusel.querySelector(".puntos");
+  var pista = document.getElementById("pista"), nav = document.getElementById("navegacion");
+  var puntos = nav.querySelector(".puntos");
   var pasos = Array.prototype.slice.call(document.querySelectorAll(".paso"));
   var escritorio = function() { return window.matchMedia("(min-width: 900px)").matches; };
-  var actual = null, enviado = null, relojFicha = null;
-  pasos.forEach(function() { puntos.appendChild(document.createElement("span")); });
+  var actual = null, enviado = null;
 
+  // Una tarjeta del carrusel por paso (mismo texto)
+  var fichas = pasos.map(function(p, k) {
+    var f = document.createElement("div");
+    f.className = "tarjeta" + (p.classList.contains("giro") ? " giro" : p.classList.contains("capitulo") ? " capitulo" : "");
+    f.innerHTML = p.querySelector(".tarjeta").innerHTML;
+    f.setAttribute("aria-label", "Tarjeta " + (k + 1) + " de " + pasos.length);
+    pista.appendChild(f);
+    var punto = document.createElement("span");
+    puntos.appendChild(punto);
+    f.querySelectorAll("img").forEach(function(img) {
+      img.removeAttribute("loading");
+      img.addEventListener("load", function() { if (actual === p) { colocarNav(); enviar(); } });
+    });
+    return f;
+  });
+
+  function colocarNav() {   // los botones y puntos van justo debajo de la tarjeta activa
+    var k = pasos.indexOf(actual);
+    if (k < 0 || escritorio()) return;
+    nav.style.top = (fichas[k].offsetHeight + 8) + "px";
+  }
   function enviar() {   // manda al mapa el caso, la hora y cuánto espacio tapa el carrusel
     if (!actual) return;
-    var d = actual.dataset, hora = parseInt(d.hora, 10);
-    // en escalones de 40 px: tarjetas de alto parecido no mueven el mapa
-    var arriba = escritorio() ? 0 : Math.ceil((carrusel.getBoundingClientRect().bottom + 6) / 40) * 40;
+    var d = actual.dataset, hora = parseInt(d.hora, 10), arriba = 0;
+    if (!escritorio()) {   // en escalones de 40 px: tarjetas de alto parecido no mueven el mapa
+      var r = nav.getBoundingClientRect(), m = mapa.getBoundingClientRect();
+      arriba = Math.ceil((r.bottom - m.top + 6) / 40) * 40;
+    }
     var msg = {hx: "ir", caso: d.caso, hora: hora, vista: d.vista, arriba: arriba, abajo: escritorio() ? 0 : 64};
     var clave = JSON.stringify(msg);
     if (clave === enviado) return;
@@ -576,44 +610,53 @@
     mapa.contentWindow.postMessage(msg, "*");
     explorar.href = "mapa_incendios.html#caso=" + d.caso + "&hora=" + (hora < 10 ? "0" : "") + hora;
   }
-  function poner(paso) {   // cambia el contenido del carrusel
-    ficha.className = "tarjeta " + (paso.classList.contains("giro") ? "giro" : paso.classList.contains("capitulo") ? "capitulo" : "");
-    ficha.innerHTML = paso.querySelector(".tarjeta").innerHTML;
-    ficha.scrollTop = 0;
-    var i = pasos.indexOf(paso);
-    Array.prototype.forEach.call(puntos.children, function(p, k) { p.classList.toggle("activo", k === i); });
-    var img = ficha.querySelector("img");
-    if (img && !img.complete) img.addEventListener("load", enviar, {once: true});
-  }
   function ir(paso) {
     if (paso === actual) return;
-    var antes = actual;
     actual = paso;
+    var k = pasos.indexOf(paso);
     pasos.forEach(function(p) { p.classList.toggle("activo", p === paso); });
-    if (escritorio() || !antes) { poner(paso); enviar(); return; }
-    // celular: la tarjeta sale hacia la izquierda y entra la nueva por la derecha
-    clearTimeout(relojFicha);
-    ficha.classList.add("sale");
-    relojFicha = setTimeout(function() {
-      poner(paso);
-      ficha.classList.add("entra");
-      void ficha.offsetWidth;
-      ficha.classList.remove("entra");
-      enviar();
-    }, 230);
+    fichas.forEach(function(f, j) { f.classList.toggle("activa", j === k); });
+    Array.prototype.forEach.call(puntos.children, function(p, j) { p.classList.toggle("activo", j === k); });
+    document.getElementById("anterior").disabled = k === 0;
+    document.getElementById("siguiente").disabled = k === pasos.length - 1;
+    colocarNav();
+    // espera a que la nav termine de moverse para medir cuánto tapa
+    setTimeout(enviar, escritorio() ? 0 : 260);
   }
-  poner(pasos[0]);
+
+  // Celular: la tarjeta activa es la más cercana al centro de la pista
+  function centrada() {
+    var c = pista.scrollLeft + pista.clientWidth / 2, mejor = 0, dist = Infinity;
+    fichas.forEach(function(f, j) {
+      var d = Math.abs(f.offsetLeft + f.offsetWidth / 2 - c);
+      if (d < dist) { dist = d; mejor = j; }
+    });
+    return mejor;
+  }
+  function irA(k) {
+    k = Math.max(0, Math.min(pasos.length - 1, k));
+    var f = fichas[k];
+    pista.scrollTo({left: f.offsetLeft - (pista.clientWidth - f.offsetWidth) / 2, behavior: "smooth"});
+  }
+  var relojPista = null;
+  pista.addEventListener("scroll", function() {
+    clearTimeout(relojPista);
+    relojPista = setTimeout(function() { ir(pasos[centrada()]); }, 90);
+  }, {passive: true});
+  document.getElementById("anterior").onclick = function() { irA(pasos.indexOf(actual) - 1); };
+  document.getElementById("siguiente").onclick = function() { irA(pasos.indexOf(actual) + 1); };
+  Array.prototype.forEach.call(puntos.children, function(p, j) { p.onclick = function() { irA(j); }; });
+
+  // Escritorio: el paso que cruza la mitad de la pantalla
   if ("IntersectionObserver" in window) {
-    // El paso activo es el que cruza la línea a media pantalla
     var obs = new IntersectionObserver(function(entradas) {
-      entradas.forEach(function(e) { if (e.isIntersecting) ir(e.target); });
+      entradas.forEach(function(e) { if (e.isIntersecting && escritorio()) ir(e.target); });
     }, {rootMargin: "-50% 0px -50% 0px"});
     pasos.forEach(function(p) { obs.observe(p); });
-  } else {
-    pasos.forEach(function(p) { p.classList.add("activo"); });
   }
-  window.addEventListener("resize", function() { enviado = null; enviar(); });
-  mapa.addEventListener("load", function() { enviado = null; enviar(); });   // por si el mapa cargó después del primer paso
+  ir(pasos[0]);
+  window.addEventListener("resize", function() { colocarNav(); enviado = null; enviar(); });
+  mapa.addEventListener("load", function() { enviado = null; enviar(); });   // por si el mapa cargó después
 })();
 </script>
 </body>
