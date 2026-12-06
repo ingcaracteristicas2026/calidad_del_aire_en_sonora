@@ -33,7 +33,8 @@
   .pregunta { font-size: 21px; line-height: 1.3; color: #39424c; margin: 0 0 24px; font-weight: 500; }
   .escena p { margin: 0 0 14px; font-size: 18px; }
   .escena .hora-escena { font-weight: 700; color: var(--fuego); }
-  .recuerdo { font-size: 20px !important; line-height: 1.4; font-style: italic; color: #39424c; margin: 0 0 20px !important; }
+  .recuerdo { font-size: 20px !important; line-height: 1.4; font-style: italic; color: #39424c; margin: 0 0 20px !important;
+      border-left: 4px solid var(--fuego); padding-left: 14px; }   /* cita, como en una entrevista */
   .fichas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 18px; }
   .ficha { background: var(--carbon); color: #fff; border-top: 4px solid var(--brasa); border-radius: 12px;
       padding: 12px 12px 14px; box-shadow: 0 4px 16px rgba(0,0,0,.25); }   /* carbón: el siniestro */
@@ -41,8 +42,6 @@
   .ficha .quien { font-size: 22px; font-weight: 800; line-height: 1.15; margin-top: 6px; }
   .ficha .donde { font-size: 14px; color: #cfc8c2; margin-top: 2px; }
   .ficha .dato { font-size: 15px; font-weight: 700; margin-top: 10px; }
-  .pregunta-humo { font-size: 24px !important; font-weight: 800; line-height: 1.2; margin: 22px 0 6px !important;
-      border-left: 4px solid var(--fuego); padding-left: 14px; }
   .empezar { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px; margin-top: 10px;
       border-radius: 12px; background: var(--texto); color: #fff; font-weight: 700; text-decoration: none; font-size: 16px; }
 
@@ -198,7 +197,7 @@
     <p class="recuerdo">«Ese día, en el Centro de Gobierno nos pidieron usar cubrebocas. Más allá de un kilómetro, la ciudad
     siguió como si nada.»</p>
     <p>En menos de cuatro meses, dos incendios sacudieron Hermosillo. El primero ocurrió en Waldo's, en pleno Centro; el
-    segundo, en Sam's Club, en Paseo del Río y Reforma, junto al río.</p>
+    segundo, en Sam's Club, en Paseo del Río y Reforma.</p>
     <div class="fichas">
       <div class="ficha">
         <div class="cuando">1 nov 2025 · tarde</div>
@@ -215,7 +214,6 @@
     </div>
     <p class="tras-fichas">Pero mientras el fuego consumía ambos establecimientos, había otra pregunta que no era tan fácil
     de responder: ¿hasta dónde llegó el humo y qué respiraron las personas que estaban en su camino?</p>
-    <p class="pregunta-humo">¿A dónde se fue el humo?</p>
   </div>
 </header>
 
@@ -228,13 +226,13 @@
   incluso pasar al torrente sanguíneo.</p>
   <p>En Hermosillo, la Red de Monitoreo Ambiental (<b>REMAH</b>) mide estas partículas cada hora en distintos puntos de la
   ciudad, y lleva cuatro años de mediciones.</p>
-  <p>Con estos datos descubrimos que el aire de Hermosillo tiene un reloj.</p>
+  <p>Con estos datos, descubrimos que el aire de la ciudad tiene un patrón cíclico.</p>
 
   <!-- Reloj del aire: sin JavaScript se ve el PNG y el texto seguido; con él, la gráfica se queda fija y se dibuja
        hora por hora al bajar (datos: docs/figuras/reloj_aire.json, de src/plots.py) -->
   <div class="reloj" id="reloj">
     <figure class="reloj-fig">
-      <p class="titulo-fig">El aire de Hermosillo tiene un reloj</p>
+      <p class="titulo-fig">El ciclo diario del aire</p>
       <div class="reloj-lienzo">
         <img src="figuras/fig_web_reloj_aire.png" width="1277" height="807" loading="lazy"
              alt="Gráfica de partículas finas por hora del día. En invierno la línea es alta de noche y de madrugada, entre 10 y 14, y baja a 4 a media tarde. En verano se mantiene cerca de 5 todo el día. Una línea roja marca las 3:30 a.m., hora del incendio de Sam's.">
@@ -331,8 +329,8 @@
     <section class="paso" data-caso="waldos" data-hora="17" data-vista="anillo">
       <div class="tarjeta">
         <div class="hora">Waldo's · 5:00 p.m.</div>
-        <h2>El viento lleva el humo al norte…</h2>
-        <p>…directo hacia el sensor <b>Panteón Yáñez</b>. La simulación lo pone dentro de la nube en más de la mitad de los
+        <h2>El viento lleva el humo al norte</h2>
+        <p>Directo hacia el sensor <b>Panteón Yáñez</b>. La simulación lo pone dentro de la nube en más de la mitad de los
         intentos. Pero ese sensor estaba apagado.</p>
         <p>Los que sí medían, lejos de la nube, siguieron en niveles buenos.</p>
       </div>
@@ -455,12 +453,12 @@
 <section class="cierre conclusion">
   <h2>Lo que no medimos también importa</h2>
   <p>En Sam's, el sensor más cercano registró un promedio de <b>31 µg/m³</b> de PM2.5, más del doble del límite diario
-  recomendado por la OMS (15 µg/m³). Fue el día con mayor contaminación registrado por un sensor durante todo ese
+  recomendado por la OMS. Fue el día con mayor contaminación registrado por un sensor durante todo ese
   invierno.</p>
   <p>En Waldo's, en cambio, ningún sensor captó el paso del humo. Pero nuestras simulaciones indican que la nube pasó
   cerca de <b>10 hospitales y clínicas</b>, y <b>16 casas hogar y asilos</b>.</p>
-  <p>Dos incendios, dos realidades: en uno pudimos medir la contaminación; en el otro, solo reconstruir por dónde pudo
-  pasar.</p>
+  <p>En el caso de Sam's, pudimos medir la contaminación; en el caso de Waldo's, solo pudimos reconstruir por dónde
+  pudo pasar.</p>
   <p class="lema">Que no haya datos no significa que nadie haya respirado ese humo. Y, sobre todo, no significa que el
   aire estuviera limpio.</p>
 </section>
@@ -534,8 +532,8 @@
 </section>
 
 <footer>
-  <p>Carlos Iván Sotomayor Samaniego, Manuel Crisólogo Monge Tinoco y Manuel Francisco Valenzuela Maldonado. Proyecto de
-  la materia Ingeniería de Características, Maestría en Ciencia de Datos.</p>
+  <p>Carlos Iván Sotomayor Samaniego, Manuel Crisólogo Monge Tinoco y Manuel Francisco Valenzuela Maldonado. Ingeniería
+  de Características (2026-2), Maestría en Ciencia de Datos.</p>
 </footer>
 
 <script>
