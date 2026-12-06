@@ -268,8 +268,17 @@ pixeles; las temporadas de varios años se piden año por año porque juntas exc
     - Título provisional: «El recorrido invisible del humo: ¿Qué respiró Hermosillo tras dos grandes incendios?». La
       frase central todavía no está decidida; por ahora el cierre usa la del artículo de Medium («Que no haya datos no
       significa que el aire esté limpio»).
-    - Orden: gancho (Sam's, 3:30 a.m.) → contexto con el **reloj del aire** → Sam's → giro → Waldo's → «dos finales» →
-      tres acciones y secciones plegables (método, «veces lo normal», límites, fuentes).
+    - Orden: gancho (Waldo's y Sam's, en orden cronológico) → contexto con el **reloj del aire** → semáforo del aire → mapa: cómo leerlo → **Waldo's (caso 1)**
+      → **Sam's (caso 2)** → giro → «dos finales» (Waldo's primero) → tres acciones y secciones plegables (método,
+      «veces lo normal», límites, fuentes). Waldo's va primero por decisión del usuario (2026-12-06), en orden
+      cronológico.
+    - **Copy del usuario (2026-12-06):** `references/guion_web.md` (sin versionar todavía) es el texto que el usuario
+      escribe para la historia; los corchetes indican la sección del HTML. Ya están aplicados la portada (Waldo's y
+      luego Sam's, con su recuerdo del cubrebocas en el Centro de Gobierno), «Lo que no se ve», las cinco tarjetas del
+      reloj y la sección nueva «El semáforo del aire» (cinco niveles de la NOM-172 y la guía de la OMS de 15 µg/m³ en 24
+      h), antes del mapa. La redacción del mapa y del cierre está pendiente de su guion.
+    - Las tarjetas de inicio de cada caso (`.capitulo`) son naranjas (`--capitulo: #c2410c`) con letras blancas; las
+      demás anteponen el caso a la hora («Waldo's · 5:00 p.m.»).
     - Tres visualizaciones: `fig_web_reloj_aire` (mediana horaria de invierno frente a verano), el mapa animado y
       `fig_web_dia_sin_limpiar` (Ley del Río de 11 a 14 h, del 8 al 16 de febrero). Se generan con
       `python -m src.plots --solo-web`, que las copia a `docs/figuras/`.

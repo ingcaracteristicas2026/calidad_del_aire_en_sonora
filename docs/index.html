@@ -17,7 +17,7 @@
 -->
 <style>
   :root { --texto: #1d2329; --tenue: #5b6570; --linea: #e3e6ea; --fondo: #efefef; --fuego: #c0392b; --viento: #1f6fd1;
-          --humo: #6b5a4a; --tarjeta: #fff; --verde: #2f7d32; }
+          --humo: #6b5a4a; --capitulo: #c2410c; --tarjeta: #fff; --verde: #2f7d32; }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; scroll-snap-type: y proximity; }
   body { margin: 0; background: var(--fondo); color: var(--texto);
@@ -33,6 +33,8 @@
   .pregunta { font-size: 21px; line-height: 1.3; color: #39424c; margin: 0 0 24px; font-weight: 500; }
   .escena p { margin: 0 0 14px; font-size: 18px; }
   .escena .hora-escena { font-weight: 700; color: var(--fuego); }
+  .pregunta-humo { font-size: 24px !important; font-weight: 800; line-height: 1.2; margin: 22px 0 6px !important;
+      border-left: 4px solid var(--fuego); padding-left: 14px; }
   .empezar { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px; margin-top: 10px;
       border-radius: 12px; background: var(--texto); color: #fff; font-weight: 700; text-decoration: none; font-size: 16px; }
 
@@ -54,6 +56,11 @@
   .reloj.animado .reloj-paso.activo p { opacity: 1; }
   .reloj svg { display: block; width: 100%; height: auto; font-family: inherit; }
   .reloj .marca-sams { transition: opacity .4s; }
+  .semaforo { padding-top: 8px; border-top: 0; }
+  .niveles { list-style: none; padding: 0; margin: 14px 0 18px; display: grid; gap: 8px; }
+  .niveles li { display: flex; align-items: center; gap: 12px; margin: 0; padding: 10px 14px; background: var(--tarjeta);
+      border: 1px solid var(--linea); border-radius: 12px; font-weight: 700; }
+  .niveles i { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #2b2f33; }
   .remate { font-size: 19px; font-weight: 700; border-left: 4px solid var(--fuego); padding-left: 14px; margin: 22px 0 0; }
 
   /* ---------- Historia en celular: una pantalla con el mapa; las tarjetas se deslizan de lado ----------
@@ -92,8 +99,13 @@
   .tarjeta p { margin: 0 0 10px; }
   .tarjeta p:last-child { margin-bottom: 0; }
   .tarjeta figure { margin: 10px 0 8px; padding: 0; border: 0; }
-  .capitulo .tarjeta, .tarjeta.capitulo { border-top: 5px solid var(--fuego); }
+  /* Inicio de cada caso: tarjeta naranja con letras blancas, para que se distinga de las demás */
+  .capitulo .tarjeta, .pista .tarjeta.capitulo { background: var(--capitulo); color: #fff; }
+  .capitulo .tarjeta .hora, .tarjeta.capitulo .hora { color: #fff; }
+  .capitulo .tarjeta b, .tarjeta.capitulo b { color: #fff; }
   .caso { font-size: 13px; color: var(--tenue); margin-bottom: 2px; }
+  .capitulo .caso, .tarjeta.capitulo .caso { color: #fff; font-size: 14px; font-weight: 800; letter-spacing: .08em;
+      text-transform: uppercase; }
   .giro .tarjeta, .tarjeta.giro { border-top: 5px solid var(--texto); }
   .giro .hora, .tarjeta.giro .hora { color: var(--texto); }
   details.mas { margin-top: 8px; font-size: 15px; color: var(--tenue); }
@@ -154,7 +166,8 @@
     .paso > .tarjeta { display: block; }
     .paso.activo { opacity: 1; }
     .tarjeta { background: none; box-shadow: none; padding: 0; border-radius: 0; max-width: none; }
-    .capitulo .tarjeta, .giro .tarjeta { padding-top: 18px; border-top-width: 3px; }
+    .giro .tarjeta { padding-top: 18px; border-top-width: 3px; }
+    .capitulo .tarjeta { padding: 20px 22px; border-radius: 14px; }
     .tarjeta h2 { font-size: 27px; }
     .comparacion { grid-template-columns: 1fr 1fr; }
     .reloj.animado .reloj-fig { margin: 0; border-radius: 0 0 14px 14px; border-width: 0 1px 1px; }
@@ -172,11 +185,19 @@
   <h1>El recorrido invisible del humo</h1>
   <p class="pregunta">¿Qué respiró Hermosillo tras dos grandes incendios?</p>
   <div class="escena">
-    <p><span class="hora-escena">Jueves 12 de febrero de 2026, 3:30 de la madrugada.</span> Se incendia la tienda Sam's,
-    junto al río. La ciudad duerme. A 400 metros, un pequeño sensor sigue midiendo el aire.</p>
-    <p>Tres meses antes, una tarde de noviembre, se había incendiado Waldo's, en el centro. Ese día, los sensores más
-    cercanos no estaban midiendo.</p>
-    <p><b>¿A dónde se fue el humo? ¿Y quién alcanzó a verlo?</b></p>
+    <p><span class="hora-escena">Sábado 1 de noviembre de 2025.</span> Ocurrió en Hermosillo una tragedia: tras un
+    incendio dentro de una tienda Waldo's, en la colonia Centro, se registraron múltiples heridos y al menos 22 personas
+    fallecieron tras la negligencia reportada.</p>
+    <p><span class="hora-escena">Tres meses después, el jueves 12 de febrero de 2026,</span> durante la madrugada, se
+    incendió la tienda Sam's Club de Paseo del Río y Reforma. En este accidente no hubo fallecidos, solamente pérdidas
+    materiales.</p>
+    <p>Después de ocho horas, el fuego logró disiparse casi en su totalidad. Pero, ¿eso significa que ya todo había
+    terminado?</p>
+    <p>Recuerdo que ese día y el siguiente, en las instalaciones del Centro de Gobierno se recomendaba encarecidamente el
+    uso de cubrebocas, pues las oficinas se encontraban a menos de 1 km del incidente. Sin embargo, más allá de ese radio
+    el resto de la ciudad operó con normalidad, sin la indicación de cuidar su exposición al ambiente. ¿Significa eso que
+    el resto de la ciudad se encontraba a salvo?</p>
+    <p class="pregunta-humo">¿A dónde se fue el humo?</p>
   </div>
   <a class="empezar" href="#contexto">Seguir el humo ↓</a>
 </header>
@@ -184,10 +205,13 @@
 <!-- 2. CONTEXTO: el reloj del aire -->
 <section class="contexto" id="contexto">
   <h2>Lo que no se ve</h2>
-  <p>Cuando algo se quema suelta partículas tan finas que no se ven: unas 30 veces más delgadas que un cabello. Al
-  respirarlas llegan hasta el fondo de los pulmones.</p>
-  <p>En Hermosillo, la Red de Monitoreo Ambiental (<b>REMAH</b>) mide esas partículas cada hora en distintos puntos de la
-  ciudad. Con cuatro años de sus datos descubrimos que el aire tiene su propio reloj.</p>
+  <p>Cuando algo se quema, suelta partículas microscópicas contaminantes que se quedan suspendidas en el aire. Son tan
+  finas que no se ven a simple vista: se llaman <b>PM2.5</b> y pueden ser hasta 30 veces más delgadas que un cabello. Al
+  respirarlas, su tamaño les permite superar las defensas de nuestro cuerpo, llegar hasta el fondo de los pulmones e
+  incluso pasar al torrente sanguíneo.</p>
+  <p>En Hermosillo, la Red de Monitoreo Ambiental (<b>REMAH</b>) mide estas partículas cada hora en distintos puntos de la
+  ciudad, y lleva cuatro años de mediciones.</p>
+  <p>Con estos datos descubrimos que el aire de Hermosillo tiene un reloj.</p>
 
   <!-- Reloj del aire: sin JavaScript se ve el PNG y el texto seguido; con él, la gráfica se queda fija y se dibuja
        hora por hora al bajar (datos: docs/figuras/reloj_aire.json, de src/plots.py) -->
@@ -204,12 +228,12 @@
       <div class="reloj-paso" data-hora="1"><p>Pasada la medianoche, el aire de invierno carga <b>más del doble</b> de
         partículas que el de verano.</p></div>
       <div class="reloj-paso" data-hora="3.5"><p><b class="alto">3:30 a.m.</b> A esta hora empezó el incendio de Sam's. El
-        aire ya venía cargado: el doble que en una madrugada de verano.</p></div>
-      <div class="reloj-paso" data-hora="8"><p>En las mañanas de invierno hay otro pico, hacia las 8.</p></div>
+        aire ya venía cargado de partículas: el doble que en una mañana de verano.</p></div>
+      <div class="reloj-paso" data-hora="8"><p>En las mañanas de invierno suele haber otro pico, hacia las 8.</p></div>
       <div class="reloj-paso" data-hora="15"><p>A media tarde el aire se limpia: invierno y verano quedan <b>casi
-        iguales</b>. La explicación más probable: en las noches frías se forma una tapa de aire frío pegada al suelo que
-        atrapa el humo y el polvo. El sol la rompe y el aire se mezcla.</p></div>
-      <div class="reloj-paso" data-hora="23"><p>Al caer la noche la tapa vuelve a formarse y, en invierno, las partículas
+        iguales</b>. Se ha observado que en las noches frías se forma una tapa de aire frío pegada al suelo que atrapa el
+        humo y el polvo. El sol la rompe y el aire se mezcla.</p></div>
+      <div class="reloj-paso" data-hora="23"><p>Al caer la noche, la tapa vuelve a formarse y, en invierno, las partículas
         suben otra vez: de 4 a casi 14. En verano casi no cambian.</p></div>
     </div>
   </div>
@@ -217,10 +241,26 @@
   <p class="remate">El incendio de Sam's empezó en el peor momento: una madrugada de invierno.</p>
 </section>
 
+<!-- Antes del mapa: el semáforo oficial y la guía de la OMS -->
+<section class="contexto semaforo">
+  <h2>El semáforo del aire</h2>
+  <p>Con base en el semáforo oficial de calidad del aire, los sensores nos dan una idea del panorama de la ciudad. El aire
+  se clasifica como:</p>
+  <ul class="niveles">
+    <li><i style="background:#00e400"></i>Buena</li>
+    <li><i style="background:#ffff00"></i>Aceptable</li>
+    <li><i style="background:#ff7e00"></i>Mala</li>
+    <li><i style="background:#ff0000"></i>Muy mala</li>
+    <li><i style="background:#8f3f97"></i>Extremadamente mala</li>
+  </ul>
+  <p>Además, la Organización Mundial de la Salud (OMS) recomienda no pasar de un promedio de <b>15 µg/m³</b> de PM2.5 en
+  24 horas. Veamos cómo estuvo Hermosillo durante estos incidentes.</p>
+</section>
+
 <!-- 3. EVIDENCIA: el mapa -->
 <main class="historia" id="historia">
   <div class="mapa">
-    <iframe id="mapa" src="mapa_incendios.html#historia&amp;caso=sams&amp;hora=03" title="Mapa animado de los incendios de Sam's y Waldo's" tabindex="-1"></iframe>
+    <iframe id="mapa" src="mapa_incendios.html#historia&amp;caso=waldos&amp;hora=13" title="Mapa animado de los incendios de Sam's y Waldo's" tabindex="-1"></iframe>
     <div class="carrusel" id="carrusel">
       <div class="pista" id="pista" aria-live="polite"></div>
       <div class="navegacion" id="navegacion">
@@ -229,13 +269,13 @@
         <button type="button" id="siguiente" aria-label="Tarjeta siguiente">›</button>
       </div>
     </div>
-    <a class="explorar" id="explorar" href="mapa_incendios.html#caso=sams&amp;hora=03" target="_blank" rel="noopener" aria-label="Explorar el mapa completo">Explorar ↗</a>
+    <a class="explorar" id="explorar" href="mapa_incendios.html#caso=waldos&amp;hora=13" target="_blank" rel="noopener" aria-label="Explorar el mapa completo">Explorar ↗</a>
   </div>
 
   <div class="texto">
     <div class="espacio"></div>
 
-    <section class="paso" data-caso="sams" data-hora="3" data-vista="ciudad">
+    <section class="paso" data-caso="waldos" data-hora="13" data-vista="ciudad">
       <div class="tarjeta">
         <div class="hora">Cómo leer el mapa</div>
         <h2>Cada círculo es un sensor</h2>
@@ -251,11 +291,49 @@
       </div>
     </section>
 
+    <section class="paso capitulo" data-caso="waldos" data-hora="13" data-vista="anillo">
+      <div class="tarjeta">
+        <div class="caso">Caso 1 · Waldo's</div>
+        <div class="hora">Sábado 1 de noviembre de 2025 · centro</div>
+        <h2>Una tarde sin testigos</h2>
+        <p>Ese día solo 7 sensores de toda la ciudad estaban midiendo. Los más cercanos a la tienda no: Panteón Yáñez estaba
+        apagado desde el día anterior y Mariachi todavía no se instalaba.</p>
+      </div>
+    </section>
+
+    <section class="paso" data-caso="waldos" data-hora="15" data-vista="anillo">
+      <div class="tarjeta">
+        <div class="hora">Waldo's · 3:03 p.m. · empieza el incendio</div>
+        <h2>El humo sale despacio hacia el oeste</h2>
+        <p>Casi no había viento. La nube se queda cerca de la tienda.</p>
+        <p>Según notas de prensa, controlar el incendio tomó unas 3 horas y media.</p>
+      </div>
+    </section>
+
+    <section class="paso" data-caso="waldos" data-hora="17" data-vista="anillo">
+      <div class="tarjeta">
+        <div class="hora">Waldo's · 5:00 p.m.</div>
+        <h2>El viento lleva el humo al norte…</h2>
+        <p>…directo hacia el sensor <b>Panteón Yáñez</b>. La simulación lo pone dentro de la nube en más de la mitad de los
+        intentos. Pero ese sensor estaba apagado.</p>
+        <p>Los que sí medían, lejos de la nube, siguieron en niveles buenos.</p>
+      </div>
+    </section>
+
+    <section class="paso" data-caso="waldos" data-hora="19" data-vista="anillo">
+      <div class="tarjeta">
+        <div class="hora">Waldo's · hacia las 8:00 p.m.</div>
+        <h2>El humo se va sin que nadie lo mida</h2>
+        <p><b>Ningún sensor encendido quedó en su camino.</b> Según los datos de ese día, el aire estuvo bien. Pero el humo
+        pasó por donde nadie estaba midiendo.</p>
+      </div>
+    </section>
+
     <section class="paso capitulo" data-caso="sams" data-hora="3" data-vista="anillo">
       <div class="tarjeta">
-        <div class="caso">Caso 1 · Junto al río</div>
-        <div class="hora">Sam's · 12 de febrero, 3:30 a.m.</div>
-        <h2>Una madrugada fría y casi sin viento</h2>
+        <div class="caso">Caso 2 · Sam's</div>
+        <div class="hora">Jueves 12 de febrero de 2026, 3:30 a.m. · junto al río</div>
+        <h2>Tres meses después: una madrugada fría y casi sin viento</h2>
         <p>En las madrugadas frías el humo casi no se mezcla: viaja pegado al suelo, en una franja angosta.</p>
         <p>Esta vez sí había un sensor cerca: <b>Ley del Río</b>, a 400 metros, justo hacia donde iba el viento.</p>
       </div>
@@ -263,7 +341,7 @@
 
     <section class="paso" data-caso="sams" data-hora="5" data-vista="anillo">
       <div class="tarjeta">
-        <div class="hora">5:00 a.m.</div>
+        <div class="hora">Sam's · 5:00 a.m.</div>
         <h2>El sensor se dispara</h2>
         <p>Ley del Río marcó <span class="alto">casi 4 veces</span> lo normal para esa hora (el 55 en el mapa). Los
         sensores lejos del humo estaban <span class="bajo">en niveles normales o más bajos</span>.</p>
@@ -273,7 +351,7 @@
 
     <section class="paso" data-caso="sams" data-hora="8" data-vista="anillo">
       <div class="tarjeta">
-        <div class="hora">8:00 a.m.</div>
+        <div class="hora">Sam's · 8:00 a.m.</div>
         <h2>El semáforo pasa a "Mala"</h2>
         <p>Con el incendio todavía activo, Ley del Río llegó a <span class="alto">4 veces</span> lo normal y el semáforo
         oficial marcó <b>"Mala"</b>.</p>
@@ -285,7 +363,7 @@
 
     <section class="paso" data-caso="sams" data-hora="11" data-vista="anillo">
       <div class="tarjeta">
-        <div class="hora">11:00 a.m.</div>
+        <div class="hora">Sam's · 11:00 a.m.</div>
         <h2>El aire debería limpiarse… pero no</h2>
         <p>A esta hora el sol rompe la tapa de aire frío y la ciudad respira mejor. Ley del Río no: marcó su número más alto
         del día, <span class="alto">más de 4 veces</span> lo normal (el 65 en el mapa).</p>
@@ -296,7 +374,7 @@
 
     <section class="paso giro" data-caso="sams" data-hora="5" data-vista="anillo">
       <div class="tarjeta">
-        <div class="hora">El giro</div>
+        <div class="hora">Sam's · el giro</div>
         <h2>¿Fue de verdad el humo?</h2>
         <p>Creímos que el salto de las 5 de la mañana era la prueba. Pero revisamos la semana: las madrugadas del 11, 13 y 14
         de febrero el sensor subió igual o más, <b>sin incendio</b>. Así son las madrugadas de invierno.</p>
@@ -305,7 +383,7 @@
 
     <section class="paso giro" data-caso="sams" data-hora="12" data-vista="anillo">
       <div class="tarjeta">
-        <div class="hora">El giro</div>
+        <div class="hora">Sam's · el giro</div>
         <h2>Lo distinto fue el mediodía</h2>
         <figure>
           <img src="figuras/fig_web_dia_sin_limpiar.png" width="1062" height="887"
@@ -313,44 +391,6 @@
         </figure>
         <p>Cuando el aire suele limpiarse, Ley del Río siguió en <span class="alto">3.5 veces</span> lo normal. Ningún otro
         día de esa semana pasó de 1.7.</p>
-      </div>
-    </section>
-
-    <section class="paso capitulo" data-caso="waldos" data-hora="13" data-vista="anillo">
-      <div class="tarjeta">
-        <div class="caso">Caso 2 · Centro</div>
-        <div class="hora">Waldo's · sábado 1 de noviembre de 2025</div>
-        <h2>Tres meses antes: una tarde sin testigos</h2>
-        <p>Ese día solo 7 sensores de toda la ciudad estaban midiendo. Los más cercanos a la tienda no: Panteón Yáñez estaba
-        apagado desde el día anterior y Mariachi todavía no se instalaba.</p>
-      </div>
-    </section>
-
-    <section class="paso" data-caso="waldos" data-hora="15" data-vista="anillo">
-      <div class="tarjeta">
-        <div class="hora">3:03 p.m. · empieza el incendio</div>
-        <h2>El humo sale despacio hacia el oeste</h2>
-        <p>Casi no había viento. La nube se queda cerca de la tienda.</p>
-        <p>Según notas de prensa, controlar el incendio tomó unas 3 horas y media.</p>
-      </div>
-    </section>
-
-    <section class="paso" data-caso="waldos" data-hora="17" data-vista="anillo">
-      <div class="tarjeta">
-        <div class="hora">5:00 p.m.</div>
-        <h2>El viento lleva el humo al norte…</h2>
-        <p>…directo hacia el sensor <b>Panteón Yáñez</b>. La simulación lo pone dentro de la nube en más de la mitad de los
-        intentos. Pero ese sensor estaba apagado.</p>
-        <p>Los que sí medían, lejos de la nube, siguieron en niveles buenos.</p>
-      </div>
-    </section>
-
-    <section class="paso" data-caso="waldos" data-hora="19" data-vista="anillo">
-      <div class="tarjeta">
-        <div class="hora">Hacia las 8:00 p.m.</div>
-        <h2>El humo se va sin que nadie lo mida</h2>
-        <p><b>Ningún sensor encendido quedó en su camino.</b> Según los datos de ese día, el aire estuvo bien. Pero el humo
-        pasó por donde nadie estaba midiendo.</p>
       </div>
     </section>
 
@@ -362,14 +402,14 @@
 <section class="cierre">
   <h2>Dos incendios, dos finales</h2>
   <div class="comparacion">
+    <div class="bloque no">
+      <div class="etiqueta">Waldo's · el humo no se vio</div>
+      <p>El humo pasó junto a un sensor apagado. Para los datos, ese día el aire de la ciudad estuvo bien.</p>
+    </div>
     <div class="bloque si">
       <div class="etiqueta">Sam's · el humo se vio</div>
       <p>Había un sensor encendido a 400 metros, justo hacia donde iba el viento. Registró el humo, y su mediodía mostró
       que no era una mala mañana cualquiera.</p>
-    </div>
-    <div class="bloque no">
-      <div class="etiqueta">Waldo's · el humo no se vio</div>
-      <p>El humo pasó junto a un sensor apagado. Para los datos, ese día el aire de la ciudad estuvo bien.</p>
     </div>
   </div>
   <p>La diferencia no fue el tamaño del fuego. Fue tener, o no, un sensor cerca y encendido.</p>
