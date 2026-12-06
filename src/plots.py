@@ -11,8 +11,14 @@ excepciones son ``fig_boxplots_crudos`` y ``fig_isolation_forest``: muestran los
 *antes* de la limpieza, así que reproducen los pasos previos a la imputación sobre el crudo.
 
 ``fig_temperatura_pm25`` y ``fig_nodos_mapa`` son para la presentación de la fase 2.
+
+``fig_web_*`` son para la historia web (``docs/index.html``): formato para celular, lenguaje sin tecnicismos y una copia
+en ``docs/figuras/``. Solo necesitan el tidy:
+
+    python -m src.plots --solo-web
 """
 
+import json
 import math
 from pathlib import Path
 
@@ -33,9 +39,10 @@ from sklearn.ensemble import IsolationForest
 from sklearn.preprocessing import RobustScaler, StandardScaler
 import typer
 
+from src.casos import CASOS, exceso_horario
 from src.casos import generar as generar_casos
 from src.casos import mapa_base, nombre, series_duplicadas
-from src.config import FIGURES_DIR, PROCESSED_DATA_DIR, RAW_DATA_DIR
+from src.config import FIGURES_DIR, PROCESSED_DATA_DIR, PROJ_ROOT, RAW_DATA_DIR
 
 app = typer.Typer()
 
@@ -63,6 +70,9 @@ AZULES = LinearSegmentedColormap.from_list(
     "azules", ["#f2f7fd", "#9ec5f4", "#3987e5", "#1c5cab", "#0d366b"]
 )
 DPI = 200
+DOCS_FIGURAS = PROJ_ROOT / "docs" / "figuras"   # sitio de GitHub Pages
+FUEGO = "#c0392b"   # mismo rojo del mapa y la historia web
+GRIS_BARRA = "#b9bcc1"
 
 
 def _estilo() -> None:
@@ -417,12 +427,99 @@ def fig_nodos_mapa(df: pd.DataFrame, salida: Path) -> None:
     _guardar(fig, "fig_nodos_mapa.png", salida)
 
 
+# ---------------------------------------------------------------- historia web
+def _estilo_web(ax: plt.Axes) -> None:
+    """Letra grande y sin marco: se ve en el ancho de un celular."""
+    ax.tick_params(labelsize=12)
+    ax.yaxis.label.set_size(12.5)
+    ax.grid(axis="x", visible=False)
+    for lado in ("left",):
+        ax.spines[lado].set_visible(False)
+
+
+def _guardar_web(fig: plt.Figure, nombre: str, salida: Path) -> None:
+    """Guarda en reports/figures y copia en docs/figuras para la página."""
+    DOCS_FIGURAS.mkdir(parents=True, exist_ok=True)
+    for carpeta in (salida, DOCS_FIGURAS):
+        fig.savefig(carpeta / nombre, dpi=DPI, bbox_inches="tight")
+    plt.close(fig)
+    logger.info(f"Figura web guardada: {nombre} (también en docs/figuras)")
+
+
+def fig_web_reloj_aire(df: pd.DataFrame, salida: Path) -> None:
+    """El reloj del aire: mediana de PM2.5 por hora, invierno contra verano (todos los sensores, 2022-2026)."""
+    med = (df.assign(hora=df.Time.dt.hour)
+           .pivot_table(index="hora", columns="season", values="pm2_5", aggfunc="median"))
+    inv, ver = med["01-Winter"], med["03-Summer"]
+    fig, ax = plt.subplots(figsize=(6, 4.6))
+    ax.fill_between(inv.index, ver, inv, where=inv > ver, color=AZUL_OSCURO, alpha=0.08, linewidth=0)
+    ax.plot(inv.index, inv, color=AZUL_OSCURO, lw=3)
+    ax.plot(ver.index, ver, color=NARANJA, lw=3)
+    ax.text(23.3, inv.iloc[-1], "Invierno\n(dic-feb)", color=AZUL_OSCURO, fontsize=12.5, fontweight="bold", va="center")
+    ax.text(23.3, ver.iloc[-1], "Verano\n(jun-ago)", color=NARANJA, fontsize=12.5, fontweight="bold", va="center")
+    # Hora del incendio de Sam's (03:30, febrero)
+    t = 3.5
+    ax.axvline(t, color=FUEGO, lw=1.2, ls=(0, (3, 3)))
+    ax.annotate("3:30 a.m.\nincendio de Sam's", (t, inv.max() * 1.06), xytext=(6, 0), textcoords="offset points",
+                color=FUEGO, fontsize=11, fontweight="bold", va="top")
+    ax.annotate("A mediodía el aire se limpia\nigual en invierno y en verano", (14, min(inv[14], ver[14])), xytext=(0, -62),
+                textcoords="offset points", ha="center", fontsize=11, color=TINTA_2,
+                arrowprops=dict(arrowstyle="-", color=TINTA_2, lw=0.8))
+    ax.set_xticks([0, 6, 12, 18, 23])
+    ax.set_xticklabels(["12 a.m.", "6 a.m.", "12 p.m.", "6 p.m.", "11 p.m."])
+    ax.set_xlim(0, 23)
+    ax.set_ylim(0, inv.max() * 1.12)
+    ax.set_ylabel("Partículas finas (µg/m³)")
+    ax.set_xlabel("")
+    _estilo_web(ax)
+    _guardar_web(fig, "fig_web_reloj_aire.png", salida)
+    # Los mismos datos, para la versión animada de la página (docs/index.html la dibuja al hacer scroll)
+    datos = {"descripcion": "Mediana de PM2.5 (µg/m³) por hora del día, todos los sensores de REMAH, "
+                            f"{df.Time.min():%Y-%m} a {df.Time.max():%Y-%m}",
+             "horas": [int(h) for h in med.index],
+             "invierno": [round(float(v), 2) for v in inv], "verano": [round(float(v), 2) for v in ver]}
+    (DOCS_FIGURAS / "reloj_aire.json").write_text(json.dumps(datos, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def fig_web_dia_sin_limpiar(df: pd.DataFrame, salida: Path) -> None:
+    """Ley del Río a mediodía (11 a 14 h), del 8 al 16 de febrero de 2026, en veces lo normal para esa hora.
+
+    "Lo normal" es la mediana del mismo sensor a la misma hora en los 28 días previos al incendio (src.casos).
+    """
+    caso = CASOS["sams"]
+    e = exceso_horario(df, caso, pd.Timestamp("2026-02-08"), pd.Timestamp("2026-02-17"))
+    lr = e[(e["node"] == "Ley del Rio") & e["Time"].dt.hour.between(11, 14)]
+    veces = lr.groupby(lr["Time"].dt.normalize())["razon"].mean()
+    dias = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"]
+    etiquetas = [f"{dias[(d.dayofweek + 1) % 7]}\n{d.day}" for d in veces.index]
+    colores = [FUEGO if d.day == caso["fecha"].day else GRIS_BARRA for d in veces.index]
+    fig, ax = plt.subplots(figsize=(6, 4.6))
+    barras = ax.bar(range(len(veces)), veces.values, color=colores, width=0.7)
+    ax.axhline(1, color=TINTA_2, lw=1)
+    ax.text(len(veces) - 0.45, 1.06, "lo normal", ha="right", va="bottom", fontsize=11, color=TINTA_2)
+    for b, v, d in zip(barras, veces.values, veces.index):
+        if d.day == caso["fecha"].day:
+            ax.text(b.get_x() + b.get_width() / 2, v + 0.08, f"{v:.1f} veces\nlo normal", ha="center", va="bottom",
+                    fontsize=12, fontweight="bold", color=FUEGO)
+    ax.set_xticks(range(len(veces)))
+    ax.set_xticklabels(etiquetas)
+    ax.set_ylim(0, veces.max() * 1.3)
+    ax.set_ylabel("Partículas a mediodía (veces lo normal)")
+    ax.set_xlabel("Febrero de 2026 · sensor Ley del Río, de 11 a.m. a 2 p.m.", fontsize=11, color=TINTA_2)
+    _estilo_web(ax)
+    _guardar_web(fig, "fig_web_dia_sin_limpiar.png", salida)
+
+
 @app.command()
-def main(salida: Path = FIGURES_DIR) -> None:
-    """Genera todas las figuras del reporte de la fase 2."""
+def main(salida: Path = FIGURES_DIR, solo_web: bool = False) -> None:
+    """Genera todas las figuras del reporte de la fase 2 (con --solo-web, solo las de la historia web)."""
     salida.mkdir(parents=True, exist_ok=True)
     _estilo()
     df = cargar_tidy()
+    fig_web_reloj_aire(df, salida)
+    fig_web_dia_sin_limpiar(df, salida)
+    if solo_web:
+        return
     crudo = cargar_crudo()
     fig_hallazgo_principal(df, salida)
     fig_presion_faltante(df, salida)

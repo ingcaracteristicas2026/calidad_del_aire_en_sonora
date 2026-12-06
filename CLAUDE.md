@@ -228,12 +228,47 @@ pixeles; las temporadas de varios años se piden año por año porque juntas exc
   la 1.05 los recorre +1 h (`DESFASE_MINUTOS_2025`). El tidy quedó con 36,388 horas. En Waldo's el viento a las 15 h es
   del E, ya no del S. Los archivos 2026 y REMAH tienen el reloj correcto.
 - **GitHub Pages (2026-12-05):** se publica desde `main` → `/docs` (`docs/.nojekyll`).
-  - `docs/index.html`: historia para ciudadanía, escrita a mano. Al hacer scroll, cada `.paso` (`data-caso`, `data-hora`)
-    manda `postMessage({hx: "ir"})` al mapa. **Sus cifras salen de la 4.01: si cambian los datos, hay que revisarlas.**
+  - `docs/index.html` (2026-12-06, **pensada primero para celular**): historia para ciudadanía, escrita a mano. En
+    celular el mapa ocupa toda la pantalla (sin capturar gestos: `pointer-events: none`), siempre visible.
+    - **Carrusel (2026-12-06):** los `.paso` son solo espaciadores y una tarjeta fija arriba (`#carrusel`,
+      semitransparente con desenfoque) copia el texto del paso activo. Cambia deslizándose hacia los lados y lleva
+      puntos de avance.
+    - En escritorio (≥ 900 px) el texto va a la izquierda y el mapa a la derecha.
+    - Cada paso (`data-caso`, `data-hora`, `data-vista` = `anillo` | `ciudad`) manda `postMessage({hx: "ir", arriba,
+      abajo})`. `arriba` es el borde inferior medido del carrusel, así que el mapa se encuadra debajo de la tarjeta
+      (antes, la tarjeta alta del giro tapaba el anillo).
+    - En modo historia, la hora va abajo a la izquierda y se oculta la escala.
+    - El giro está en dos tarjetas: las madrugadas vecinas (05 h) y la gráfica del mediodía (12 h).
+    - El fondo `#efefef` es provisional, mientras el usuario elige una paleta.
+    - **Reloj del aire animado (2026-12-06):** con JavaScript, la gráfica es un SVG que se queda fija y dibuja las dos
+      líneas hora por hora al bajar. Cada párrafo `.reloj-paso` (`data-hora`) marca una hora y entre párrafos la hora se
+      interpola. Los datos salen de `docs/figuras/reloj_aire.json`, que escribe `fig_web_reloj_aire` en `src/plots.py`.
+      Sin JavaScript, con `prefers-reduced-motion` o si falla `fetch` (p. ej., al abrir el archivo localmente) se ve el
+      PNG.
+  - **Modo historia del mapa** (`#historia` en la dirección de `mapa_incendios.html`): sin pestañas, paneles ni botones,
+    solo hora y viento; acercado al anillo de 5 km (`flyToBounds`) y con el humo de la hora en bucle. El botón
+    "Explorar ↗" abre el mapa completo en la hora visible.
+  - Las libretas ya no tienen generador externo: el script `crear_4_01.py` se perdió con el scratchpad; se edita la 4.01
+    directamente. **Sus cifras salen de la 4.01: si cambian los datos, hay que revisarlas.**
   - `docs/mapa_incendios.html`: lo escribe la 4.01 (sección 5.1).
-  - Decisión de redacción: en Sam's, el aumento de las 08 h también aparece en sensores fuera de la nube (Cobach Reforma
-    +117 %, Panteón Yáñez +113 %), así que la señal clara del humo es la de las 05 h (Ley del Río +279 %, resto normal).
-  - Falta: activar Pages en Settings, enlaces a las notas de prensa y nombres del equipo.
+  - **Guion de la historia web (2026-12-06, según `references/Taller_Storytelling_Datos.pptx.pdf`):**
+    - Título provisional: «El recorrido invisible del humo: ¿Qué respiró Hermosillo tras dos grandes incendios?». La
+      frase central todavía no está decidida; por ahora el cierre usa la del artículo de Medium («Que no haya datos no
+      significa que el aire esté limpio»).
+    - Orden: gancho (Sam's, 3:30 a.m.) → contexto con el **reloj del aire** → Sam's → giro → Waldo's → «dos finales» →
+      tres acciones y secciones plegables (método, «veces lo normal», límites, fuentes).
+    - Tres visualizaciones: `fig_web_reloj_aire` (mediana horaria de invierno frente a verano), el mapa animado y
+      `fig_web_dia_sin_limpiar` (Ley del Río de 11 a 14 h, del 8 al 16 de febrero). Se generan con
+      `python -m src.plots --solo-web`, que las copia a `docs/figuras/`.
+    - Lenguaje llano: «veces lo normal» en lugar de %, «semáforo oficial», «tapa de aire frío» y «2 de cada 3
+      simulaciones». Los términos técnicos van solo en las secciones plegables.
+    - **El giro:** la madrugada del 12 (+279 %) no es prueba suficiente, porque las del 11, 13 y 14 subieron igual o más
+      (+348, +337 y +276 %). Lo distintivo es el mediodía: 3.5 veces lo normal, y ningún otro día de la semana pasa de
+      1.69.
+    - Cifras comunes con Medium: el máximo de Sam's es de 65 µg/m³ a las 11 h (no 64 a las 08 h); 12 sensores el día de
+      Sam's y 7 el de Waldo's.
+    - El aumento de las 08 h también aparece fuera de la nube (Cobach Reforma +117 %, Panteón Yáñez +113 %).
+  - Falta: activar Pages en Settings, enlaces a las notas de prensa y frase central.
 
 **DENUE automático (2026-11-18):** `notebooks/1.06-css-procesamiento-denue.ipynb` reemplaza al MCP.
 - **Descarga:** baja la descarga masiva de Sonora (`denue_26_csv.zip`, sin token) a `data/raw/inegi/denue/` y
