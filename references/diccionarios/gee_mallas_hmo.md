@@ -16,7 +16,7 @@
 | Filas × columnas | 448,109 × 6 |
 | Tamaño | 26.5 MB |
 | SHA-256 del CSV | `0e1caabe004a6a49f43b9469748ef86633a4c37b007d1bb46a645ed83774c9dd` |
-| Diccionario generado | 2026-11-20 08:25 |
+| Diccionario generado | 2026-12-05 21:14 |
 
 ## Columnas
 

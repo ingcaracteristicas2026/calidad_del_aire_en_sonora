@@ -13,11 +13,11 @@
 | Fuente | Red Universitaria de Observatorios Atmosféricos (RUOA, UNAM), estación Hermosillo «erno» (29.0814 N, 110.9706 W, 154 m s. n. m.). Crudo: `ruoa_complete_seasons_2022-2025.csv` y `RUOA Meteorología 2026/RUOA_erno_2026_MM.csv` (vienen en el ZIP de REMAH). |
 | Unidad de observación | Una hora de la estación RUOA. |
 | Llave | `Time` (sin duplicados) |
-| Filas × columnas | 36,389 × 14 |
+| Filas × columnas | 36,388 × 14 |
 | Periodo | 2022-07-01 00:00 a 2026-09-25 02:00 |
-| Tamaño | 3.8 MB |
-| SHA-256 del CSV | `7c285cc61b6d7bbf787cadc3afe5c823589fd8a74a2fb8c4f8fe9c1a9d274893` |
-| Diccionario generado | 2026-11-18 22:29 |
+| Tamaño | 3.7 MB |
+| SHA-256 del CSV | `f5a4f174fd73757352ba09b500c22c47615339ef91d7620aa84984c2f73f9aa1` |
+| Diccionario generado | 2026-12-05 21:14 |
 
 ## Columnas
 
@@ -32,9 +32,9 @@
 | 7 | `rain` | decimal | mm | Lluvia acumulada en la hora | 0.2 % | 0 a 40.66 (mediana 0) |
 | 8 | `pressure` | decimal | hPa | Presión atmosférica, promedio horario | 0.0 % | 975.68 a 1001.76 (mediana 988.82) |
 | 9 | `radiation` | decimal | W/m² | Radiación solar, promedio horario | 7.5 % | -17.5 a 1101.5 (mediana 18.96) |
-| 10 | `origen` | texto | — | `horario` (dato horario original) o `minuto` (calculado a partir de minutos) | 0.0 % | `horario` (27,793), `minuto` (8,596) |
+| 10 | `origen` | texto | — | `horario` (dato horario original) o `minuto` (calculado a partir de minutos) | 0.0 % | `horario` (27,793), `minuto` (8,595) |
 | 11 | `n_minutos` | entero | minutos | Minutos registrados en la hora (solo cuando `origen = minuto`) | 76.4 % | 45 a 60 (mediana 60) |
-| 12 | `season` | texto | — | Temporada: `01-Winter` (dic-feb), `02-Spring` (mar-may), `03-Summer` (jun-ago), `04-Fall` (sep-nov). Mismos códigos en los tidy de REMAH y RUOA | 0.0 % | `03-Summer` (10,308), `04-Fall` (9,139), `02-Spring` (8,801), `01-Winter` (8,141) |
+| 12 | `season` | texto | — | Temporada: `01-Winter` (dic-feb), `02-Spring` (mar-may), `03-Summer` (jun-ago), `04-Fall` (sep-nov). Mismos códigos en los tidy de REMAH y RUOA | 0.0 % | `03-Summer` (10,308), `04-Fall` (9,138), `02-Spring` (8,801), `01-Winter` (8,141) |
 | 13 | `year_for_season` | entero | año | Año de la temporada; diciembre cuenta para el invierno del año siguiente | 0.0 % | 2022 a 2026 (mediana 2024) |
 | 14 | `year_season` | texto | — | Año y temporada juntos (p. ej. `2026-01-Winter`), útil para agrupar | 0.0 % | 18 valores distintos; los más frecuentes: `2026-03-Summer`, `2023-02-Spring`, `2025-02-Spring` |
 

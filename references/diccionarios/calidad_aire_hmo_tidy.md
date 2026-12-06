@@ -15,9 +15,9 @@
 | Llave | `Time, node` (sin duplicados) |
 | Filas × columnas | 329,461 × 19 |
 | Periodo | 2022-07-01 00:00 a 2026-08-18 15:00 |
-| Tamaño | 67.8 MB |
-| SHA-256 del CSV | `2850fca05ae75ea9f341a120b9ed3df7161b32b66b1128572939c69a35c6a14d` |
-| Diccionario generado | 2026-11-18 22:29 |
+| Tamaño | 67.5 MB |
+| SHA-256 del CSV | `111fb3e286cc45ecb68f492d140d8ac26208e86763408a64e7c18f18a8bdc4f5` |
+| Diccionario generado | 2026-12-05 21:14 |
 
 ## Columnas
 
