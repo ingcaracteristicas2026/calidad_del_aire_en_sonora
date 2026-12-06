@@ -221,3 +221,8 @@ cython_debug/
 
 # Material del curso (no se publica)
 references/Taller_Storytelling_Datos.pptx.pdf
+
+# Videos y material pesado del reel (no se publican ni se versionan)
+docs/reel/*.zip
+*.mp4
+*.mov
