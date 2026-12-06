@@ -270,6 +270,9 @@ pixeles; las temporadas de varios años se piden año por año porque juntas exc
       finales» y cierra con el lema: «Que no haya datos no significa que nadie haya respirado ese humo. Y, sobre todo,
       no significa que el aire estuviera limpio.» En la introducción, Sam's va «en Paseo del Río y Reforma, junto al
       río»: el guion decía «al norte», pero está ~2 km al SO de Waldo's.
+    - «¿Qué haría la diferencia?» (2026-12-06) tiene dos listas: «Lo que puedes hacer tú» (revisar el aire en
+      https://remah.unison.mx/, no quemar, reportar quemas y sensores apagados) y «Lo que hay que pedir» (sensores
+      encendidos, más sensores, mostrar huecos). Se descartó «plantar árboles»: los datos no lo sostienen.
     - Orden: gancho (Waldo's y Sam's, en orden cronológico) → contexto con el **reloj del aire** → semáforo del aire → mapa: cómo leerlo → **Waldo's (caso 1)**
       → **Sam's (caso 2)** → giro → «dos finales» (Waldo's primero) → tres acciones y secciones plegables (método,
       «veces lo normal», límites, fuentes). Waldo's va primero por decisión del usuario (2026-12-06), en orden
