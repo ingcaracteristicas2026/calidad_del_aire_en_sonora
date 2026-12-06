@@ -33,6 +33,14 @@
   .pregunta { font-size: 21px; line-height: 1.3; color: #39424c; margin: 0 0 24px; font-weight: 500; }
   .escena p { margin: 0 0 14px; font-size: 18px; }
   .escena .hora-escena { font-weight: 700; color: var(--fuego); }
+  .recuerdo { font-size: 20px !important; line-height: 1.4; font-style: italic; color: #39424c; margin: 0 0 20px !important; }
+  .fichas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 8px; }
+  .ficha { background: var(--tarjeta); border: 1px solid var(--linea); border-top: 4px solid var(--fuego);
+      border-radius: 12px; padding: 12px 12px 14px; }
+  .ficha .cuando { font-size: 12px; font-weight: 700; color: var(--fuego); text-transform: uppercase; letter-spacing: .04em; }
+  .ficha .quien { font-size: 22px; font-weight: 800; line-height: 1.15; margin-top: 6px; }
+  .ficha .donde { font-size: 14px; color: var(--tenue); margin-top: 2px; }
+  .ficha .dato { font-size: 15px; font-weight: 700; margin-top: 10px; }
   .pregunta-humo { font-size: 24px !important; font-weight: 800; line-height: 1.2; margin: 22px 0 6px !important;
       border-left: 4px solid var(--fuego); padding-left: 14px; }
   .empezar { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px; margin-top: 10px;
@@ -185,21 +193,24 @@
   <h1>El recorrido invisible del humo</h1>
   <p class="pregunta">¿Qué respiró Hermosillo tras dos grandes incendios?</p>
   <div class="escena">
-    <p><span class="hora-escena">Sábado 1 de noviembre de 2025.</span> Ocurrió en Hermosillo una tragedia: tras un
-    incendio dentro de una tienda Waldo's, en la colonia Centro, se registraron múltiples heridos y al menos 22 personas
-    fallecieron tras la negligencia reportada.</p>
-    <p><span class="hora-escena">Tres meses después, el jueves 12 de febrero de 2026,</span> durante la madrugada, se
-    incendió la tienda Sam's Club de Paseo del Río y Reforma. En este accidente no hubo fallecidos, solamente pérdidas
-    materiales.</p>
-    <p>Después de ocho horas, el fuego logró disiparse casi en su totalidad. Pero, ¿eso significa que ya todo había
-    terminado?</p>
-    <p>Recuerdo que ese día y el siguiente, en las instalaciones del Centro de Gobierno se recomendaba encarecidamente el
-    uso de cubrebocas, pues las oficinas se encontraban a menos de 1 km del incidente. Sin embargo, más allá de ese radio
-    el resto de la ciudad operó con normalidad, sin la indicación de cuidar su exposición al ambiente. ¿Significa eso que
-    el resto de la ciudad se encontraba a salvo?</p>
+    <p class="recuerdo">«Ese día, en el Centro de Gobierno nos pidieron usar cubrebocas. Más allá de un kilómetro, la ciudad
+    siguió como si nada.»</p>
+    <div class="fichas">
+      <div class="ficha">
+        <div class="cuando">1 nov 2025 · tarde</div>
+        <div class="quien">Waldo's</div>
+        <div class="donde">Centro</div>
+        <div class="dato">22 personas fallecidas</div>
+      </div>
+      <div class="ficha">
+        <div class="cuando">12 feb 2026 · 3:30 a.m.</div>
+        <div class="quien">Sam's Club</div>
+        <div class="donde">Paseo del Río y Reforma</div>
+        <div class="dato">8 horas de fuego</div>
+      </div>
+    </div>
     <p class="pregunta-humo">¿A dónde se fue el humo?</p>
   </div>
-  <a class="empezar" href="#contexto">Seguir el humo ↓</a>
 </header>
 
 <!-- 2. CONTEXTO: el reloj del aire -->
@@ -296,6 +307,7 @@
         <div class="caso">Caso 1 · Waldo's</div>
         <div class="hora">Sábado 1 de noviembre de 2025 · centro</div>
         <h2>Una tarde sin testigos</h2>
+        <p>El incendio dejó múltiples heridos y al menos 22 personas fallecidas, tras la negligencia reportada.</p>
         <p>Ese día solo 7 sensores de toda la ciudad estaban midiendo. Los más cercanos a la tienda no: Panteón Yáñez estaba
         apagado desde el día anterior y Mariachi todavía no se instalaba.</p>
       </div>
@@ -324,16 +336,17 @@
       <div class="tarjeta">
         <div class="hora">Waldo's · hacia las 8:00 p.m.</div>
         <h2>El humo se va sin que nadie lo mida</h2>
-        <p><b>Ningún sensor encendido quedó en su camino.</b> Según los datos de ese día, el aire estuvo bien. Pero el humo
-        pasó por donde nadie estaba midiendo.</p>
+        <p><b>Ningún sensor encendido quedó en su camino.</b> Ese día, ninguno pasó del promedio de 15 µg/m³ que
+        recomienda la OMS. Pero el humo pasó por donde nadie estaba midiendo.</p>
       </div>
     </section>
 
     <section class="paso capitulo" data-caso="sams" data-hora="3" data-vista="anillo">
       <div class="tarjeta">
         <div class="caso">Caso 2 · Sam's</div>
-        <div class="hora">Jueves 12 de febrero de 2026, 3:30 a.m. · junto al río</div>
+        <div class="hora">Jueves 12 de febrero de 2026, 3:30 a.m. · Paseo del Río y Reforma</div>
         <h2>Tres meses después: una madrugada fría y casi sin viento</h2>
+        <p>No hubo fallecidos, solo pérdidas materiales. Pero el fuego tardó unas 8 horas en controlarse.</p>
         <p>En las madrugadas frías el humo casi no se mezcla: viaja pegado al suelo, en una franja angosta.</p>
         <p>Esta vez sí había un sensor cerca: <b>Ley del Río</b>, a 400 metros, justo hacia donde iba el viento.</p>
       </div>
@@ -394,6 +407,19 @@
       </div>
     </section>
 
+    <section class="paso" data-caso="sams" data-hora="11" data-vista="anillo">
+      <div class="tarjeta">
+        <div class="hora">Sam's · el día completo</div>
+        <h2>El doble de lo que recomienda la OMS</h2>
+        <p>En promedio, Ley del Río marcó <span class="alto">31 µg/m³</span> ese día. Ningún sensor de la ciudad tuvo un día
+        peor en todo el invierno.</p>
+        <details class="mas"><summary>¿Y el resto de la ciudad?</summary>
+          Solo 2 de 12 sensores pasaron de 15 ese día. El 5 de febrero, sin incendio, fueron 7: en invierno pasar de 15 es
+          común (pasa en 1 de cada 4 días por sensor). Y el semáforo oficial, que promedia 12 horas, marcó "Mala" en Ley del
+          Río más horas el 13 que el 12. El humo de Sam's fue un golpe local, fuerte y concentrado.</details>
+      </div>
+    </section>
+
     <div class="espacio final"></div>
   </div>
 </main>
@@ -449,6 +475,8 @@
       <p>Comparamos cada lectura con lo que ese mismo sensor suele marcar <b>a esa misma hora del día</b> en las cuatro
       semanas anteriores. "4 veces lo normal" quiere decir cuatro veces más partículas que en una madrugada o una mañana
       típica en ese lugar.</p>
+      <p>Para comparar con la OMS usamos el promedio de las 24 horas de cada sensor, solo en días con al menos 18 horas
+      medidas.</p>
     </div>
   </details>
   <details class="seccion">

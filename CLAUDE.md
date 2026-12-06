@@ -277,6 +277,20 @@ pixeles; las temporadas de varios años se piden año por año porque juntas exc
       luego Sam's, con su recuerdo del cubrebocas en el Centro de Gobierno), «Lo que no se ve», las cinco tarjetas del
       reloj y la sección nueva «El semáforo del aire» (cinco niveles de la NOM-172 y la guía de la OMS de 15 µg/m³ en 24
       h), antes del mapa. La redacción del mapa y del cierre está pendiente de su guion.
+    - **Introducción (2026-12-06):** recuerdo del usuario (cubrebocas en el Centro de Gobierno) + dos fichas
+      (Waldo's: 22 fallecidos; Sam's: 8 horas de fuego) + «¿A dónde se fue el humo?». El contexto de cada incendio
+      pasó a su tarjeta de inicio. Se quitó el botón «Seguir el humo». Las 22 muertes y la «negligencia reportada»
+      vienen del usuario (prensa) y no están verificadas con datos.
+    - **Guía de la OMS (promedio diario de PM2.5 por sensor, días con ≥ 18 h, sin Bahía Kino; calculado el
+      2026-12-06):**
+      - Waldo's, 1 de noviembre: ningún sensor pasó de 15 (máximo 14.0; mediana 9.7); 0 horas en «Mala» del 25 de
+        octubre al 8 de noviembre.
+      - Sam's, 12 de febrero: Ley del Río 31.0, **el promedio diario más alto de cualquier sensor en el invierno
+        2025-26** (878 días-sensor). Solo 2 de 12 sensores pasaron de 15 (Mariachi, 15.8).
+      - Contexto: el 5 de febrero, sin incendio, 7 de 12 sensores pasaron de 15 (mediana 19.0). En el invierno 2025-26,
+        el 26.1 % de los días-sensor pasa de 15 (otoño 2025: 10.4 %).
+      - Horas en «Mala» en Ley del Río: 3 el 11, 2 el 12 y 6 el 13. El semáforo (NowCast de 12 h) casi no distingue
+        el incendio. `ias_nivel` va de 0 (Buena) a 4.
     - Las tarjetas de inicio de cada caso (`.capitulo`) son naranjas (`--capitulo: #c2410c`) con letras blancas; las
       demás anteponen el caso a la hora («Waldo's · 5:00 p.m.»).
     - Tres visualizaciones: `fig_web_reloj_aire` (mediana horaria de invierno frente a verano), el mapa animado y
