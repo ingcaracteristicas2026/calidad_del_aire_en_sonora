@@ -237,6 +237,8 @@ pixeles; las temporadas de varios años se piden año por año porque juntas exc
         saltarse la animación).
       - Botones ‹ › y puntos (`#navegacion`) van debajo de la tarjeta activa; las vecinas solo asoman (150 px, atenuadas).
       - La tarjeta activa es la más cercana al centro de la pista.
+      - Deslizar de lado **sobre el mapa** también cambia de tarjeta (`touchstart`/`touchend` en `.historia .mapa`,
+        |dx| > 45 px y 1.5 veces |dy|); sobre la tarjeta lo resuelve el scroll nativo de la pista.
     - En escritorio (≥ 900 px) el texto va a la izquierda y el mapa a la derecha.
     - Cada paso (`data-caso`, `data-hora`, `data-vista` = `anillo` | `ciudad`) manda `postMessage({hx: "ir", arriba,
       abajo})`. `arriba` es el borde inferior medido del carrusel, así que el mapa se encuadra debajo de la tarjeta

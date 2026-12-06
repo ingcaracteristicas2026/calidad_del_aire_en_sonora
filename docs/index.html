@@ -647,6 +647,22 @@
   document.getElementById("siguiente").onclick = function() { irA(pasos.indexOf(actual) + 1); };
   Array.prototype.forEach.call(puntos.children, function(p, j) { p.onclick = function() { irA(j); }; });
 
+  // Celular: deslizar a la izquierda o a la derecha sobre el mapa también cambia de tarjeta.
+  // Sobre la tarjeta lo hace el propio carrusel; aquí solo se atienden los gestos que empiezan fuera de él.
+  var zona = document.querySelector(".historia .mapa"), toque = null;
+  zona.addEventListener("touchstart", function(e) {
+    toque = null;
+    if (escritorio() || e.touches.length > 1 || pista.contains(e.target) || nav.contains(e.target)) return;
+    toque = {x: e.touches[0].clientX, y: e.touches[0].clientY};
+  }, {passive: true});
+  zona.addEventListener("touchend", function(e) {
+    if (!toque) return;
+    var dx = e.changedTouches[0].clientX - toque.x, dy = e.changedTouches[0].clientY - toque.y;
+    toque = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) irA(pasos.indexOf(actual) + (dx < 0 ? 1 : -1));
+  }, {passive: true});
+  zona.addEventListener("touchcancel", function() { toque = null; }, {passive: true});
+
   // Escritorio: el paso que cruza la mitad de la pantalla
   if ("IntersectionObserver" in window) {
     var obs = new IntersectionObserver(function(entradas) {
