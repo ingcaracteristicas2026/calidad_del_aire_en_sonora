@@ -17,7 +17,7 @@
 -->
 <style>
   :root { --texto: #1d2329; --tenue: #5b6570; --linea: #e3e6ea; --fondo: #efefef; --fuego: #c0392b; --viento: #1f6fd1;
-          --humo: #6b5a4a; --capitulo: #211c19; --brasa: #ff8a4c; --tarjeta: #fff; --verde: #2f7d32; }
+          --humo: #6b5a4a; --capitulo: #c2410c; --carbon: #211c19; --brasa: #ff8a4c; --tarjeta: #fff; --verde: #2f7d32; }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; scroll-snap-type: y proximity; }
   body { margin: 0; background: var(--fondo); color: var(--texto);
@@ -35,11 +35,11 @@
   .escena .hora-escena { font-weight: 700; color: var(--fuego); }
   .recuerdo { font-size: 20px !important; line-height: 1.4; font-style: italic; color: #39424c; margin: 0 0 20px !important; }
   .fichas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 8px; }
-  .ficha { background: var(--tarjeta); border: 1px solid var(--linea); border-top: 4px solid var(--fuego);
-      border-radius: 12px; padding: 12px 12px 14px; }
-  .ficha .cuando { font-size: 12px; font-weight: 700; color: var(--fuego); text-transform: uppercase; letter-spacing: .04em; }
+  .ficha { background: var(--carbon); color: #fff; border-top: 4px solid var(--brasa); border-radius: 12px;
+      padding: 12px 12px 14px; box-shadow: 0 4px 16px rgba(0,0,0,.25); }   /* carbón: el siniestro */
+  .ficha .cuando { font-size: 12px; font-weight: 700; color: var(--brasa); text-transform: uppercase; letter-spacing: .04em; }
   .ficha .quien { font-size: 22px; font-weight: 800; line-height: 1.15; margin-top: 6px; }
-  .ficha .donde { font-size: 14px; color: var(--tenue); margin-top: 2px; }
+  .ficha .donde { font-size: 14px; color: #cfc8c2; margin-top: 2px; }
   .ficha .dato { font-size: 15px; font-weight: 700; margin-top: 10px; }
   .pregunta-humo { font-size: 24px !important; font-weight: 800; line-height: 1.2; margin: 22px 0 6px !important;
       border-left: 4px solid var(--fuego); padding-left: 14px; }
@@ -107,13 +107,12 @@
   .tarjeta p { margin: 0 0 10px; }
   .tarjeta p:last-child { margin-bottom: 0; }
   .tarjeta figure { margin: 10px 0 8px; padding: 0; border: 0; }
-  /* Inicio de cada caso: tarjeta oscura (el humo del siniestro) con letras blancas y un borde de brasa */
-  .capitulo .tarjeta, .pista .tarjeta.capitulo { background: var(--capitulo); color: #fff;
-      border-top: 4px solid var(--brasa); box-shadow: 0 4px 18px rgba(0,0,0,.35); }
+  /* Inicio de cada caso: tarjeta naranja con letras blancas, para que se distinga de las demás */
+  .capitulo .tarjeta, .pista .tarjeta.capitulo { background: var(--capitulo); color: #fff; }
   .capitulo .tarjeta .hora, .tarjeta.capitulo .hora { color: #fff; }
   .capitulo .tarjeta b, .tarjeta.capitulo b { color: #fff; }
   .caso { font-size: 13px; color: var(--tenue); margin-bottom: 2px; }
-  .capitulo .caso, .tarjeta.capitulo .caso { color: var(--brasa); font-size: 14px; font-weight: 800; letter-spacing: .08em;
+  .capitulo .caso, .tarjeta.capitulo .caso { color: #fff; font-size: 14px; font-weight: 800; letter-spacing: .08em;
       text-transform: uppercase; }
   .giro .tarjeta, .tarjeta.giro { border-top: 5px solid var(--texto); }
   .giro .hora, .tarjeta.giro .hora { color: var(--texto); }

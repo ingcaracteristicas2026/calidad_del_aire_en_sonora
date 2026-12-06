@@ -291,9 +291,9 @@ pixeles; las temporadas de varios años se piden año por año porque juntas exc
         el 26.1 % de los días-sensor pasa de 15 (otoño 2025: 10.4 %).
       - Horas en «Mala» en Ley del Río: 3 el 11, 2 el 12 y 6 el 13. El semáforo (NowCast de 12 h) casi no distingue
         el incendio. `ias_nivel` va de 0 (Buena) a 4.
-    - Las tarjetas de inicio de cada caso (`.capitulo`) son oscuras, como el humo del siniestro: `--capitulo: #211c19`,
-      letras blancas, borde superior y etiqueta del caso en color brasa (`--brasa: #ff8a4c`). Las demás anteponen el
-      caso a la hora («Waldo's · 5:00 p.m.»).
+    - Las tarjetas de inicio de cada caso en el mapa (`.capitulo`) son naranjas (`--capitulo: #c2410c`) con letras
+      blancas; las demás anteponen el caso a la hora («Waldo's · 5:00 p.m.»). Las **fichas de la portada** son color
+      carbón (`--carbon: #211c19`, el siniestro) con letras blancas y fecha y borde color brasa (`--brasa: #ff8a4c`).
     - **Lugares sensibles bajo el humo (sección 4.6 de la 4.01, 2026-12-06):** DENUE dentro de la zona más probable
       (probabilidad máxima del día ≥ 0.5).
       - Waldo's: 10 hospitales y clínicas (IMSS No. 2, Hospital San Benito…), 16 asilos y casas de asistencia y 7
