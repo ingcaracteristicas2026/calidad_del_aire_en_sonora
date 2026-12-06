@@ -95,6 +95,11 @@ formato vertical. Deja libre la franja azul de arriba para el texto del editor.
 
 Para revisar un cuadro sin grabar: `ciclo.html#fijo=3.5` (cualquier hora de 0 a 23).
 
+**Ya grabada y recortada (2026-12-06):** `reports/reel/tomas/escena_3.mp4` (8.0 s; llega a las 3:30 a.m. hacia el
+segundo 3.7 y se queda ahí) y `escena_3_alternativa.mp4` (10.0 s; el día completo, termina a las 11:00 p.m. hacia el
+segundo 6.5). Para la escena 3 (4 s), usar `escena_3` del segundo 0.5 al 4.5 o acelerarla. La hora va dentro de la
+gráfica, así que no hace falta ponerla en el editor.
+
 Otras tomas:
 
 | Escena | Material | Cómo |
