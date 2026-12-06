@@ -83,12 +83,23 @@ Los segundos de cambio de hora salen de la secuencia programada en `tomas.html`;
 Al recortar a 9:16 se quitó la franja de abajo, con el recuadro de la hora y la atribución del mapa base. Por eso la
 hora va como texto en el editor y la atribución va en los créditos.
 
+**Ciclo diario (escena 3): `docs/reel/ciclo.html`.** Funciona igual que `tomas.html`: abrir
+`https://ingcaracteristicas2026.github.io/calidad_del_aire_en_sonora/reel/ciclo.html`, elegir la toma, iniciar la
+grabadora y pulsar «● Grabar». La gráfica es la de la historia web (mismos datos, `docs/figuras/reloj_aire.json`), en
+formato vertical. Deja libre la franja azul de arriba para el texto del editor.
+
+| Toma | Secuencia | Duración |
+|---|---|---|
+| Escena 3 | de las 12 a las 3:30 a.m. en 3 s; se queda 3 s en la línea del incendio de Sam's | ≈ 6 s (usar 4) |
+| Alternativa | las 24 horas en 6 s; se queda 2 s | ≈ 8 s |
+
+Para revisar un cuadro sin grabar: `ciclo.html#fijo=3.5` (cualquier hora de 0 a 23).
+
 Otras tomas:
 
 | Escena | Material | Cómo |
 |---|---|---|
 | 2 | Fichas | Grabar la portada de `index.html` en vista de celular. |
-| 3 | Ciclo diario | Grabar la sección «Lo que no se ve» bajando despacio: la gráfica se dibuja sola. |
 | 5 | Cifra | Texto animado en el editor (CapCut, Canva o similar). |
 | 9 | Historia completa | Grabar la pantalla del teléfono navegando la página publicada. |
 

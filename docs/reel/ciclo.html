@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Toma del ciclo diario para el reel</title>
+<!--
+  Escena 3 del reel (reports/reel/storyboard_reel_45s.md): la gráfica del ciclo diario de la historia web se dibuja sola
+  en formato 9:16, con los mismos datos (../figuras/reloj_aire.json, de src/plots.py). Elige la toma, pulsa «Grabar»: la
+  página oculta los controles, espera 2 s y anima. Deja libre el 13 % de arriba y el 18 % de abajo (botones de la
+  plataforma) y un hueco arriba de la gráfica para el texto del editor.
+  Dirección directa: ciclo.html#toma=3&auto. Para ver un cuadro fijo: ciclo.html#fijo=3.5
+-->
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font: 15px/1.4 system-ui, sans-serif; }
+  .marco { position: absolute; inset: 0; margin: auto; height: 100vh; height: 100svh; aspect-ratio: 9 / 16;
+      max-width: 100vw; background: #efefef; container-type: size; }
+  .grafica { position: absolute; left: 3%; right: 3%; top: 32%; bottom: 18.5%; display: flex; flex-direction: column; }
+  .grafica h2 { margin: 0 0 1.2cqh 1.5cqw; font-size: 5.6cqw; color: #1d2329; }
+  .grafica svg { flex: 1; width: 100%; min-height: 0; display: block; }
+  .grafica .fuente { margin: 1cqh 1.5cqw 0; font-size: 3cqw; color: #6b7178; }
+  .guia { position: absolute; left: 0; right: 0; pointer-events: none; z-index: 2;
+      background: repeating-linear-gradient(45deg, rgba(220,30,30,.22) 0 8px, transparent 8px 16px); }
+  .guia.arriba { top: 0; height: 13%; } .guia.abajo { bottom: 0; height: 18%; }
+  .guia.texto { top: 13%; height: 18%; background: repeating-linear-gradient(45deg, rgba(30,90,220,.16) 0 8px, transparent 8px 16px); }
+  .guia span { position: absolute; left: 8px; font-size: 11px; font-weight: 700; color: #fff;
+      background: rgba(180,20,20,.85); padding: 2px 6px; border-radius: 4px; }
+  .guia.texto span { background: rgba(30,80,190,.85); }
+  .guia.arriba span { bottom: 4px; } .guia.abajo span, .guia.texto span { top: 4px; }
+  .panel { position: fixed; z-index: 5; left: 10px; right: 10px; top: 10px; max-width: 360px; margin: 0 auto;
+      background: rgba(255,255,255,.96); border-radius: 14px; padding: 14px 16px; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+  .panel h1 { font-size: 16px; margin: 0 0 8px; }
+  .panel label { display: block; margin: 6px 0; }
+  .panel select { width: 100%; font: inherit; padding: 8px; border-radius: 8px; }
+  .panel p { margin: 8px 0 0; color: #555; font-size: 13px; }
+  .panel button { width: 100%; margin-top: 10px; padding: 12px; border: 0; border-radius: 10px; background: #c0392b;
+      color: #fff; font: 700 16px system-ui, sans-serif; cursor: pointer; }
+  .panel button:disabled { background: #999; cursor: default; }
+  body.grabando .panel, body.grabando .guia, body.fijo .panel, body.fijo .guia { display: none; }
+</style>
+</head>
+<body>
+<div class="marco">
+  <div class="grafica">
+    <h2>El ciclo diario del aire</h2>
+    <svg id="svg" viewBox="0 0 600 470" preserveAspectRatio="xMidYMid meet" role="img"
+         aria-label="Partículas finas por hora del día, invierno y verano"></svg>
+    <p class="fuente">Partículas finas (PM2.5), valor típico por hora · REMAH, 2022-2026</p>
+  </div>
+  <div class="guia arriba"><span>zona de la plataforma</span></div>
+  <div class="guia texto"><span>texto del editor</span></div>
+  <div class="guia abajo"><span>zona de la plataforma</span></div>
+</div>
+
+<div class="panel" id="panel">
+  <h1>Toma del ciclo diario (escena 3)</h1>
+  <label>Toma
+    <select id="toma"></select>
+  </label>
+  <p id="detalle"></p>
+  <button type="button" id="grabar" disabled>Cargando los datos…</button>
+  <p>1. Empieza a grabar la pantalla. 2. Pulsa «Grabar». 3. Al terminar vuelve este panel: detén la grabación y
+  recorta en el editor los 2 s del inicio. La franja azul es para tu texto.</p>
+</div>
+
+<script>
+(function() {
+  // [hora final, milisegundos que tarda en llegar] y luego cuánto se queda quieta
+  var TOMAS = {
+    "3": {titulo: "Escena 3 · hasta las 3:30 a.m.", detalle: "Dibuja de las 12 a las 3:30 a.m. en 3 s y se queda 3 s en " +
+          "la línea del incendio de Sam's. ≈ 6 s.", hasta: 3.5, dura: 3000, queda: 3000},
+    "3c": {titulo: "Alternativa · el día completo", detalle: "Dibuja las 24 horas en 6 s y se queda 2 s. ≈ 8 s.",
+           hasta: 23, dura: 6000, queda: 2000}
+  };
+  var $ = function(id) { return document.getElementById(id); };
+  var sel = $("toma"), boton = $("grabar"), svg = $("svg"), dibujar = null, actual = null, relojes = [], anim = null;
+  Object.keys(TOMAS).forEach(function(k) {
+    var o = document.createElement("option");
+    o.value = k; o.textContent = TOMAS[k].titulo;
+    sel.appendChild(o);
+  });
+
+  fetch("../figuras/reloj_aire.json").then(function(r) { return r.json(); }).then(function(d) {
+    // Igual que la gráfica de index.html, pero más alta para el formato vertical
+    var NS = "http://www.w3.org/2000/svg", W = 600, H = 470, m = {l: 44, r: 30, t: 78, b: 40}, YMAX = 16;
+    var x = function(h) { return m.l + h / 23 * (W - m.l - m.r); };
+    var y = function(v) { return H - m.b - v / YMAX * (H - m.t - m.b); };
+    var el = function(tag, at, padre, texto) {
+      var e = document.createElementNS(NS, tag);
+      for (var k in at) e.setAttribute(k, at[k]);
+      if (texto !== undefined && texto !== null) e.textContent = texto;
+      (padre || svg).appendChild(e);
+      return e;
+    };
+    var valor = function(serie, h) {
+      var i = Math.min(Math.floor(h), 22), f = h - i;
+      return serie[i] * (1 - f) + serie[i + 1] * f;
+    };
+    var corte = el("rect", {x: 0, y: 0, height: H, width: 0}, el("clipPath", {id: "corte"}));
+    [0, 4, 8, 12, 16].forEach(function(v) {
+      el("line", {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v ? "#dcdde1" : "#9aa0a6", "stroke-width": 1.2});
+      el("text", {x: m.l - 10, y: y(v) + 7, "text-anchor": "end", "font-size": 22, fill: "#6b7178"}, null, v);
+    });
+    [[0, "12 a.m."], [6, "6 a.m."], [12, "12 p.m."], [18, "6 p.m."]].forEach(function(t) {
+      el("text", {x: x(t[0]), y: H - 12, "text-anchor": t[0] === 0 ? "start" : t[0] === 23 ? "end" : "middle",
+                  "font-size": 22, fill: "#6b7178"}, null, t[1]);
+    });
+    el("text", {x: 2, y: m.t - 14, "font-size": 20, fill: "#6b7178"}, null, "µg/m³");
+    var marca = el("g", {opacity: 0});
+    el("line", {x1: x(3.5), x2: x(3.5), y1: y(0), y2: y(YMAX) - 4, stroke: "#c0392b", "stroke-width": 3,
+                "stroke-dasharray": "7 6"}, marca);
+    el("text", {x: x(3.5) + 9, y: y(YMAX) + 14, "font-size": 23, "font-weight": 700, fill: "#c0392b"}, marca,
+       "incendio de Sam's");
+    var g = el("g", {"clip-path": "url(#corte)"});
+    var linea = function(serie) {
+      return d.horas.map(function(h, i) { return (i ? "L" : "M") + x(h).toFixed(1) + " " + y(serie[i]).toFixed(1); }).join(" ");
+    };
+    var area = linea(d.invierno) + " " + d.horas.slice().reverse().map(function(h) {
+      return "L" + x(h).toFixed(1) + " " + y(d.verano[h]).toFixed(1); }).join(" ") + " Z";
+    el("path", {d: area, fill: "#104281", opacity: .08}, g);
+    var series = [["invierno", "#104281", "Invierno"], ["verano", "#eb6834", "Verano"]];
+    series.forEach(function(s) { el("path", {d: linea(d[s[0]]), fill: "none", stroke: s[1], "stroke-width": 6,
+                                             "stroke-linejoin": "round", "stroke-linecap": "round"}, g); });
+    var puntas = series.map(function(s) {
+      return {c: el("circle", {r: 9, fill: s[1], stroke: "#fff", "stroke-width": 3}),
+              t: el("text", {"font-size": 32, "font-weight": 800, fill: s[1], stroke: "#efefef", "stroke-width": 7, "paint-order": "stroke", "stroke-linejoin": "round"}), serie: d[s[0]]};
+    });
+    var hora = el("text", {x: 2, y: 36, "font-size": 40, "font-weight": 800, fill: "#1d2329"});
+    series.forEach(function(s, i) {
+      el("circle", {cx: W - 268 + i * 150, cy: 24, r: 10, fill: s[1]});
+      el("text", {x: W - 252 + i * 150, y: 33, "font-size": 26, "font-weight": 700, fill: s[1]}, null, s[2]);
+    });
+    function formato(h) {
+      var t = Math.round(h * 2) / 2, hh = Math.floor(t), mm = t % 1 ? "30" : "00";
+      return (hh % 12 === 0 ? 12 : hh % 12) + ":" + mm + (hh < 12 ? " a.m." : " p.m.");
+    }
+    dibujar = function(h) {
+      corte.setAttribute("width", x(h) + 1);
+      hora.textContent = formato(h);
+      marca.setAttribute("opacity", h >= 3.5 ? 1 : 0);
+      var v = puntas.map(function(p) { return valor(p.serie, h); });
+      puntas.forEach(function(p, i) {
+        var cy = y(v[i]), otro = y(v[1 - i]);
+        p.c.setAttribute("cx", x(h)); p.c.setAttribute("cy", cy);
+        var dy = Math.abs(cy - otro) < 38 ? (cy <= otro ? -18 : 36) : 11;
+        var izq = x(h) > W - 120;
+        p.t.setAttribute("x", x(h) + (izq ? -18 : 16)); p.t.setAttribute("y", cy + dy);
+        p.t.setAttribute("text-anchor", izq ? "end" : "start");
+        p.t.textContent = v[i].toFixed(1);
+      });
+    };
+    var fijo = (location.hash.match(/fijo=([\d.]+)/) || [])[1];
+    if (fijo) { document.body.classList.add("fijo"); dibujar(parseFloat(fijo)); return; }
+    var k = (location.hash.match(/toma=(\w+)/) || [])[1];
+    if (k && TOMAS[k]) sel.value = k;
+    preparar();
+    if (/auto/.test(location.hash)) grabar();
+  }).catch(function() { boton.textContent = "No se pudieron leer los datos (abre la página publicada)"; });
+
+  function parar() { relojes.forEach(clearTimeout); relojes = []; if (anim) cancelAnimationFrame(anim); anim = null; }
+  function preparar() {
+    parar();
+    actual = TOMAS[sel.value];
+    $("detalle").textContent = actual.detalle;
+    document.body.classList.remove("grabando");
+    dibujar(0);
+    boton.disabled = false; boton.textContent = "● Grabar";
+  }
+  function grabar() {
+    parar();
+    var t = actual;
+    document.body.classList.add("grabando");
+    dibujar(0);
+    relojes.push(setTimeout(function() {
+      var t0 = performance.now();
+      (function paso(ahora) {
+        var f = Math.min(1, (ahora - t0) / t.dura);
+        f = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;   // entra y sale suave
+        dibujar(f * t.hasta);
+        if (f < 1) anim = requestAnimationFrame(paso);
+        else relojes.push(setTimeout(function() { document.body.classList.remove("grabando"); }, t.queda + 1500));
+      })(t0);
+    }, 2000));
+  }
+  sel.onchange = preparar;
+  boton.onclick = grabar;
+})();
+</script>
+</body>
+</html>
